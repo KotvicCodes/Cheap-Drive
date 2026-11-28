@@ -15,7 +15,7 @@
 ## Agent Working Notes
 
 - **Model PR titles**: a PR that adds a new prototype model is titled `<Name> model <Greek letter>: <what it does>`, for example `Alpha model α: contextual pricing by route, driver supply and per-dealer feedback`. Other PRs (CI, tooling, docs) keep conventional commit titles. `gh pr edit --title` fails on this repository (Projects classic deprecation), so rename with `gh api -X PATCH repos/KotvicCodes/Cheap-Drive/pulls/<number> -f title="..."`.
-- **Practice-run batches**: when a task needs a sequence of practice runs (sweeps, tuning, validation), start one unattended `scripts/sweep.py <out dir> <plan.json>` run for the whole batch and read only its summary. Wait on the background task instead of polling or playing runs one by one.
+- **Practice-run batches**: when a task needs a sequence of practice runs (sweeps, tuning, validation), start one unattended `python scripts/sweep.py <out dir> <plan.json>` run for the whole batch and read only its summary. Wait on the background task instead of polling or playing runs one by one.
 - **Saved runs**: never delete saved runs. When disk space runs low, move finished run folders to `runs/archives/<batch>/` in a checkout on a different, larger filesystem (for example the main checkout on the host disk when the working copy is on a small container disk), and leave a symlink at the original `runs/<name>` path. Check with `df` that the archive is on another filesystem, because a move within the same filesystem frees no space. Only move folders that no running sweep is writing to.
 
 ## Subagent and Delegation Model Policy
