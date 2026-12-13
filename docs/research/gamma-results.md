@@ -2,15 +2,13 @@
 
 Measured on level-8 ordinary practice worlds on 14 November 2026. Tuning uses
 eight seeds (`gamma-t01` … `gamma-t08`). The original candidate was Beta plus
-**guarded long routes**; see [PROTOTYPES.md](../../PROTOTYPES.md). The
-[pre-Gamma research context](#pre-gamma-research-context) preserves the trace
-evidence that motivated its experiments.
+**guarded long routes**; see [the strategy history](../../PROTOTYPES.md).
 
 The selected Gamma now uses the qualified note/pair/segment configuration in
 [recovery results](gamma-recovery-results.md). The tuning and first held-out
 sections below describe the original guarded-route candidate.
 
-## Headline: eight tuning seeds
+## Eight tuning weeks
 
 | Model | Margin / week | Weeks ranked | On time, worst / mean | Orders / week |
 |---|---|---|---|---|
@@ -23,7 +21,7 @@ All means include every completed week, including unranked weeks. Orders are
 Beta here is t1's `beta`; t2's `baseline` reproduced its score and ledger to the
 cent on all eight seeds. Earlier Beta results used different seeds.
 
-## Held-out confirmation: fresh seeds
+## The first eight unseen weeks
 
 The complete confirmation used eight fresh seeds (`gamma-h01` … `gamma-h08`),
 which were not used to choose the guarded 700 km settings. This candidate
@@ -45,36 +43,14 @@ are diagnostic tests, not fresh held-out confirmation. Round 6 therefore used
 unchanged Beta. This original guarded-700 configuration failed qualification;
 the separate recovery report evaluates its replacement.
 
-## Recovery work and ranking round 6
+## What changed after the failed week
 
-Unchanged Beta completed all five round-6 ranking runs before 15:00 Helsinki:
-€12,272.77 / €13,500.54 / €9,191.30 / €12,595.82 / €11,968.19, totalling
-**€59,528.62**. All five ranked, with on-time shares from 96.109% to 99.180%.
-The public board showed rank 45 at 13:00 UTC; the position can change as others finish.
-
-The recovery branch fixes markup bumps on brake de-escalation and limits the
-long-route block to hard brake. Pair schedules now open fresh pairs at 0.72 of
-summed reference fees, or waiting-car rescue pairs at 0.78 with a new 60-minute
-flat opening. Pair feasibility rejects idle waits above 60 minutes at the second
-pickup. The brake and pair regressions have offline coverage; their earlier live
-results above used the old code and do not establish gains from these fixes.
-
-Optional segment controls can set opening floors of 1.10 for routes below 45 km
-and 1.05 for premium cars, a 10-hour premium slack floor, and an 8% short-route
-quote discount. These are neutral by default in code and enabled in the selected
-Gamma configuration after fresh confirmation.
-The short and premium segments overlap; their late-order shares cannot be added.
-
-At this checkpoint, 226 offline tests pass on Python 3.9 and 3.14. The revised
-note/pair/segment candidate completed eight screening weeks and three known
-difficult weeks, all ranked. Its screening gain is €1,585.95/week over paired
-Beta, with 94.574% worst on time. Settings were frozen before starting fresh
-confirmation on `gamma-v09` … `gamma-v16`. See the
-[recovery experiment report](gamma-recovery-results.md) for policy comparisons,
-the exact candidate and acceptance gates. Saved-source snapshots keep running
-experiments independent of later edits. The candidate subsequently passed all
-eight fresh weeks, gaining €2,030.845/week, with 96.947% worst on time;
-`models/gamma.json` now selects that note/pair/segment configuration.
+We kept Beta for [round 6](beta-results.md#ranking-round-6-level-8).
+The revised Gamma checked whether pickup times were realistic and paired
+orders only when the driver could reach the second pickup without waiting
+more than an hour. It earned €1,585.95 more per week than Beta on eight
+screening weeks. We then tested the same settings on
+[eight new weeks](gamma-recovery-results.md#confirmation-verdict).
 
 ## Note corrections
 
@@ -190,117 +166,11 @@ note and segment controls; the tables, trust build and guard, capacity valve,
 brake and stale-gig review remain disabled. Their code remains available for
 reproducing these experiments. No offers implementation was tested or included.
 
-## Limits
+## What we learned
 
-- Eight tuning seeds, with settings chosen on them. The fresh held-out check
-  above is needed before claiming the gain generalises.
-- Gamma's worst tuning week is **92.975%**, slightly below the original plan's 93%
-  target. Rounding it to 93.0% does not make it pass. Aggregate weeks do not
-  establish the original plan's separate long-band lateness target either.
-- The extra margin comes with a lower mean on-time share: 95.51% versus 96.35%.
-  All eight weeks rank, but this is not a guarantee on new weeks or final clocks.
-- Tenth place in ranking round 6 averaged about **€17.7k/week and 450 orders**;
-  Gamma makes about **€12.5k and 260** on practice seeds. Those are different
-  worlds. Gamma is a modest step, about **+11% margin over Beta**, not a route
-  to the top ten.
-- Neither this report nor the tuning sweeps establish final-mode readiness.
+The weakest tuning week was already below our 93% research target.
+The first unseen weeks exposed the cost of that small margin for error.
+[The revised Gamma](gamma-recovery-results.md) addressed pickup timing
+and pairing before we tested it again.
 
-## Pre-Gamma research context
-
-Historical trace studies from 14 November 2026 motivated the original Gamma
-experiments. Their observations are separate from the tuning and confirmation
-results above. Sources were Beta's saved weeks, the Alpha archive and private
-reports under `runs/gamma/research/` (`luna-lanes-dealers.md`, `luna-drivers.md`,
-`luna-volume.md` and their probe scripts). Fixed-table estimates used 675,490 old
-quotes. The observations below do not establish gains for Delta or the selected
-Gamma configuration.
-
-1. **Higher targets alone did not establish a margin gain.** Steering to a 34% or 38% win share instead
-   of 30% added 27 or 52 orders a week and €690 or €803 of margin, both inside the
-   noise (eight seeds). This supports testing intake against expected value and
-   capacity rather than assuming a lower markup will improve profit.
-2. **The refused work is the largest untouched pool.** Beta refuses about 190 of
-   1,034 requests a week: 110 over 500 km (€18,800 of list price), 21 trade-ins,
-   about 62 with under 8 hours for a driver. Allowing 500–600 km added €1,401 a
-   week, with that band 10.2% late. In the Alpha archive 500–599 km orders earned
-   €98 each and 400–499 km €52, against €19 for the average order.
-3. **Dealers are the same in every world, and few.** D01 sends 29.5% of all
-   requests (302 a week), D02 12.1%, D03 8.0%; the top five send 61%. D01 accepts
-   about 5% more than the world's level, D08 about 11% less.
-4. **Trust arrives late and leaks.** Beta's trust count with D01 averages 0 on
-   Monday, 7 on Tuesday, 15 on Wednesday, 20 on Thursday; it reaches 25 on
-   Wednesday or Thursday, and in one week of eight never. D01 also takes 3.1 late
-   orders a week, and each halves its count.
-5. **Lanes carry a moderate, repeatable part of the price.** After removing each
-   world's level, delivery-town effects correlate 0.46 between halves of the seeds
-   and the busiest lanes 0.57. Deliveries to outlying towns bear 5–15% more;
-   short hops inside the capital area 10–14% less.
-6. **Waiting costs about €1,160 a week at most** (€637–1,692 over eight weeks):
-   26% of bookings went to a driver who had seen the gig at a lower fee. A flat fee
-   at the typical fee is not the fix: the one flat variant played paid 1.08 × the
-   typical fee, Beta's ramp 0.96 ×.
-7. **Drivers who live at the delivery end book most.** Of 2,208 bookings, 570 went
-   to a driver whose home town is the delivery town and 304 to one whose home is
-   the pickup town. The app only notifies drivers living within 30 km of the
-   pickup. Direct offers are the one tool that reaches the delivery end, and we
-   have never sent one.
-8. **Driver ids are new in every world.** Any knowledge of drivers must be built
-   inside the week. About 800 drivers view our gigs, 120–170 book, and two thirds
-   of bookings come from drivers who booked from us earlier that week.
-
-Random fee timing would still teach drivers the same running averages of
-booked fee / first observed fee and waiting time. Random quote jitter was also
-unsupported: about 4,600 randomized quotes were estimated necessary for a rough
-win-curve slope, versus about 840 competitive quotes in a week, fewer per dealer
-or lane. Random policy assignment within a week was proposed for comparing fee
-policies, but was not run.
-
-Other diagnostic evidence available when the original plan was written:
-
-| Idea | Historical observation |
-|---|---|
-| A lower markup or higher win target alone | +27 to +52 orders, margin unchanged within noise. |
-| All routes up to 600 km with no other change | That band was 10.2% late; no safe sub-group was large enough. |
-| Options with under 8 hours for a driver | 11–18% late in every band; 4- and 5-hour limits fell below 90% on their worst seed. |
-| Trade-ins | About 7 orders a week at €36 each, 33% late in Alpha, cause unknown. |
-| A better note reader | Beta had 2.9 failed visits a week costing €96; the later recovery report measures the note-aware candidate. |
-| Detecting the price war or the outage | The simple alert fired in 307 of 659 weeks; without labels it cannot be validated. Beta's markup shows no visible damage from chasing a war day. |
-| Reacting to the competitor's morning move per dealer | No effect visible: our win rate is 29–32% whatever our share with that dealer was the day before. |
-| Remembering drivers across weeks | Driver ids are new in every world. |
-| Capping wins from the bulk order's yard | Beta already wins 75 of 275 such requests with 2 late. |
-
-The original plan proposed accepting a change only with every held-out week
-ranked, at least 93% worst on time, mean paired gain of at least €500 and at least
-6/8 positive seeds; long-band lateness had a separate 5% ceiling. Those were
-proposal gates, not official rules. The original guarded-route candidate missed
-the 93% tuning buffer and later failed a held-out week; the selected replacement
-has its own frozen gates and results in the [recovery report](gamma-recovery-results.md).
-
-## Reproduce
-
-With the official kit installed and practice credentials loaded, run:
-
-```bash
-python scripts/sweep.py runs/gamma/check plan.json
-```
-
-Use this `plan.json` for the paired tuning comparison:
-
-```json
-{"factory": "gamma:make_gamma", "level": 8,
- "seeds": ["gamma-t01", "gamma-t02", "gamma-t03", "gamma-t04",
-           "gamma-t05", "gamma-t06", "gamma-t07", "gamma-t08"],
- "base": {"win_target_bps": 3000, "opening_fee_bps": 8000, "max_km": 500},
- "variants": {"beta": {}, "long700g": {"long_max_km": 700}},
- "fast": true}
-```
-
-For held-out confirmation use `gamma-h01` … `gamma-h08` and output directory
-`runs/gamma/h1`. The original plans are kept privately under
-`runs/gamma/plans/{t1,t2,t3,h1}.json`; t1 uses `beta:make_beta`, t2 and h1 use
-`gamma:make_gamma`, and t3 uses `gamma_pairs:make_gamma_pairs`.
-Each completed week is in `runs/gamma/<sweep>/runs.jsonl`; raw files stay ignored.
-Compare `score.marginCents` against the matching seed's Beta row before averaging.
-The sweep makes practice-server calls; it was not run for this documentation.
-Offline checks are `python -m unittest discover -s tests` and the demo/help
-commands in `.github/workflows/checks.yml`.
+[Full event notes](https://github.com/KotvicCodes/Cheap-Drive/blob/ba2ff5ebc97d5c2e5fde94e8295809cd7d1d0e6d/docs/research/gamma-results.md)

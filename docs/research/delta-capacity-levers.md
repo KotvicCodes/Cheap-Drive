@@ -1,12 +1,12 @@
-# Delta capacity audit and opt-in pairing experiment
+# Where Early Delta ran out of drivers
 
-The largest observed delivery bottleneck is repeated unbooked posting; the
-strongest independent lever available to this implementation is broader safe
-pairing. No live worlds were created, advanced or deleted for this audit.
+Most late orders had at least one gig expire before a driver booked it.
+We used saved practice weeks to count expiries and see how many other
+routes a driver could have taken.
 
 ## Evidence and definitions
 
-Source: all eleven `rescue-notes` (current Delta) weeks, seeds `delta-f1-s01`
+Source: all eleven `rescue-notes` (Early Delta) weeks, seeds `delta-f1-s01`
 through `s11`, in the saved `delta-final/b5`, `b6`, and `b8` batches. The other
 eleven `gamma` weeks are comparison data, not pooled into Delta's funnel.
 Events are deduplicated by sequence. Accepted posts are joined to action
@@ -98,8 +98,7 @@ are shorter than three hours. 64 of the 78 service failures involve at least one
 expired gig; only four involve a recorded visit failure. All three undelivered
 orders have expiries and zero bookings. Seventeen service failures start with
 a pickup window shorter than three hours. These are associations, not proof
-that widening a particular window would prevent lateness. Posting-window,
-private-rescue and charging fixes belong to the separate bug-checking agent.
+that widening a particular window would prevent lateness. The [dispatch audit](delta-dispatcher-bug-verification.md) tested three possible causes.
 
 Driver fees paid: €195,371.41 (€17,761.04/week), 97.9% of all ledger costs.
 For those paid gigs, the sum of their own opening fees is €181,773.94, a
@@ -145,27 +144,18 @@ maximum. Both require `pairs=1` and combine with `delta_note_fixes=1` and
 `delta_rescue_windows=1`. They override only these two pair-search limits;
 the existing 180-minute arrival allowance, 60-minute deadline spare, audience,
 note/calendar checks, pricing and one-hour single fallback remain in force.
-Gamma and `models/delta.json` are unchanged.
 
-Measure delivered paired orders, pair bookings/splits, expiries, driver spend
-per delivered order, score wins, margin and *every week's* on-time share. Pairing
-can free driver time without automatically changing the 30% quote win target;
-the next experiment should combine the winning capacity profile with a modest
-intake increase only after live service/margin evidence supports it. Another
-promising follow-up is intake targeted at feasible backhaul partners rather
-than lowering every quote. The global learner/outage hypothesis is not resolved
-by this audit; no learner changes were made.
+The [subsequent comparison](delta-results.md) tested extended pairing
+with and without a higher win target.
 
 ## Reproduce offline
 
-With the installed project Python, run:
+The [capacity report](../../scripts/capacity_funnel.py) and
+[pair search](../../scripts/pair_opportunities.py) require private saved
+batches. With the original batch layout under `runs/delta-final/`, the
+commands were
 
 ```sh
-python scripts/capacity_funnel.py /path/to/delta-final/b5 /path/to/delta-final/b6 /path/to/delta-final/b8 > runs/capacity/funnel.json
-python scripts/pair_opportunities.py /path/to/delta-final/b5 /path/to/delta-final/b6 /path/to/delta-final/b8 > runs/capacity/pair-opportunities.json
-python -m unittest discover -s tests
+python scripts/capacity_funnel.py runs/delta-final/{b5,b6,b8}
+python scripts/pair_opportunities.py runs/delta-final/{b5,b6,b8}
 ```
-
-Initial implementation validation: 311 tests pass (305 existing plus six
-pairing tests), including explicit-off action/timer/journal parity and safe
-fallback, legal driving cap, windows, audience and note/rescue combinations.

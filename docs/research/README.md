@@ -24,8 +24,9 @@ In the [15 November final](final-board.md), Epsilon Prime finished **29th of
 use closing ranks from the following round’s feed. Some
 [charts and screenshots](../screenshots/README.md) show earlier positions.
 
-Beta also qualified in [rounds 5 and 6](../demo-video/data/official-rounds.csv),
-earning €50,541.26 and €59,528.62 respectively.
+[Beta](beta-results.md#ranking-round-5-level-8) placed 41st of 65 in round 5
+and 45th of 58 in round 6. Both rounds qualified, with
+[totals of €50,541.26 and €59,528.62](../demo-video/data/official-rounds.csv).
 
 ## Practice experiments
 
@@ -54,3 +55,10 @@ record the settings used in individual comparisons.
   cover a dropped connection and a late start.
 - [Restart recovery](final-rejoin-recovery.md) and [offline fault tests](final-offline-fault-injection.md)
   describe what the dispatcher could reconstruct after an interruption.
+
+
+## Original records
+
+The [event notebooks](https://github.com/KotvicCodes/Cheap-Drive/tree/ba2ff5ebc97d5c2e5fde94e8295809cd7d1d0e6d/docs/research)
+preserve the full test plans, pricing specifications and intermediate
+results from the weekend.
