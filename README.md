@@ -9,8 +9,10 @@ Cheap-Drive is a Python dispatcher for a simulated car delivery business
 in Finland. It quotes dealers, hires drivers and works out when one driver
 can deliver two cars in sequence.
 
+[![Animated film preview showing the Finnish routes, dispatch decisions and results from Alpha to Epsilon](docs/readme/film-preview.gif)](https://kotviccodes.github.io/Cheap-Drive/video/)
+
 [Watch the 72-second film](https://kotviccodes.github.io/Cheap-Drive/video/) ·
-[Explore a practice week](https://kotviccodes.github.io/Cheap-Drive/) ·
+[Explore the report](https://kotviccodes.github.io/Cheap-Drive/) ·
 [Read the slides (PDF)](presentations/Cheap-Drive-from-Alpha-to-Epsilon.pdf)
 
 ## The cost of one late car
@@ -33,12 +35,27 @@ The final strategy, [Epsilon Prime](docs/research/epsilon-prime.md), also
 watched the last 24 hours of deliveries. If fewer than 95% were on time
 after at least 20 orders, it took on less work for the rest of the week.
 
+[![Average practice margin by model, from €4,500 a week for Alpha to €12,700 for Epsilon](docs/readme/model-ladder.svg)](PROTOTYPES.md)
+
+Why did Delta earn more on average? The chart includes trial versions,
+even those we discarded. We chose [Epsilon Prime](docs/research/epsilon-tuning.md)
+by comparing strategies on the same weeks.
+
 ## The Spread final
 
 On 15 November, Epsilon Prime delivered all 376 orders. Nine arrived late.
 That put us **29th of 58 ranked teams** on the
 [Spread leaderboard](docs/research/final-board.md), with **97.61% on time**
 and **€16,760.47** in simulated gross margin.
+
+## Inside a week
+
+[![Delta’s week report showing the running balance, daily revenue and driver costs for 374 orders](docs/demo-video/assets/live-demo-overview.png)](https://kotviccodes.github.io/Cheap-Drive/)
+
+This is Delta’s [fourth week in round 9](docs/research/delta-board-round9.md).
+In the [interactive report](https://kotviccodes.github.io/Cheap-Drive/),
+open an order to see what the dealer asked for, when a driver took the
+job and how much the trip earned.
 
 ## Explore the project
 
