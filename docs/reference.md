@@ -146,21 +146,24 @@ simulator performance.
 
 Optional browser checks use synthetic reports to exercise controls, histories,
 filters, charts, sorting, pagination, exports, themes, captured maps, XSS protection
-and mobile overflow. Installation downloads Playwright and Chromium. Keep caches,
-temporary files and browser artifacts inside the checkout.
+and mobile overflow. Installation downloads Playwright and Chromium.
+
+Open a fresh shell in the repository root. The [offline setup](#setup)
+creates `.venv` without pip, so use the same system pip to install Playwright
+into it. If you chose another environment directory, substitute it below.
 
 ```bash
 mkdir -p .cache/tmp .cache/pip
 export TMPDIR="$PWD/.cache/tmp"
 export PIP_CACHE_DIR="$PWD/.cache/pip"
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/browsers"
-python -m pip install -r requirements-dev.txt
-python -m playwright install chromium
-python tests/check_browser.py
+python3 -m pip --python .venv install -r requirements-dev.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python tests/check_browser.py
 ```
 
 To also check a privately held completed level-4 trace, run
-`python tests/check_browser.py --real-trace runs/my-completed-level-4.jsonl`.
+`.venv/bin/python tests/check_browser.py --real-trace runs/my-completed-level-4.jsonl`.
 No browser check starts a server or simulator world. Synthetic fixtures go under
 ignored `.cache/`. `tests/make_browser_fixture.py` can generate one separately,
 and `tests/browser_checks.js` and `tests/real_browser_checks.js` hold the browser
