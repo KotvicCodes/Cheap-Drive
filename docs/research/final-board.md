@@ -1,30 +1,17 @@
-# Epsilon Prime: the real final
+# The Spread final
 
-**15 November 2026, Sunday 09:00 Helsinki (07:00 UTC).**
-Team: **Guardians of the Moonlight** (`guardians-of-the-moonlight`).
-The real final is public and **ended**: **29 of 58 ranked teams**,
-**€16,760.47 gross margin**, **97.61% on time**, **376 orders won**.
+Guardians of the Moonlight finished **29th of 58 ranked teams** in the Spread final on **15 November 2026**. [Epsilon Prime](../../models/epsilon-prime.json), using a 43% win target, earned **€16,760.47 gross margin**, won **376 orders** and delivered **97.61% on time**, with none undelivered. All money in this record is simulated.
 
-## Public standings
+![Final standings with our team at rank 29](../screenshots/final-totals.svg)
 
-Retrieved **2026-11-15 07:55:28.929 UTC** from the public
-[`/v1/leaderboard`](https://spread.bahnexpress.com/v1/leaderboard) event stream,
-the feed used by [the public leaderboard](https://spread.bahnexpress.com/leaderboard).
-The [complete frozen message](final-board-public.json) records the source and
-retrieval time. No team key was used.
+## Result and timing
 
-The feed says `status: "ended"`, `startsAt: "2026-11-15T07:00:00.000Z"`,
-`now: 14280`, `endsAt: 14280`. Its `clock.endsAtWall: 1794728058000`
-corresponds to **07:34:18 UTC / 09:34:18 Helsinki**, a 34-minute-18-second
-scheduled duration. The page's announcement says **“The final moved to Sunday
-09:00. It was 08:00.”** The saved final trace independently records the 07:00 UTC
-start. Thus 08:00 Helsinki is the superseded schedule, not this final's start.
+The [frozen public feed](final-board-public.json) was retrieved at **2026-11-15 07:55:28.929 UTC** from [`/v1/leaderboard`](https://spread.bahnexpress.com/v1/leaderboard), the source used by the [public leaderboard](https://spread.bahnexpress.com/leaderboard). It reports an ended final starting at **07:00 UTC / 09:00 Helsinki**. Its wall-clock end is **07:34:18 UTC / 09:34:18 Helsinki**, giving a scheduled duration of 34 minutes 18 seconds.
 
-There are **58 non-null public ranks** among **236 listed teams**. Count ranks,
-not listed teams or entries with a `ranked` flag alone. The final feed contains
-**no House best or other House entry**; a final House benchmark is unavailable.
+Organisers moved the final from 08:00 to 09:00 Helsinki. Of 236 listed
+teams, 58 received a public rank.
 
-| Public rank | Team | Gross margin |
+| Rank | Team | Gross margin |
 | --- | --- | ---: |
 | 1 | Juhus | €22,930.87 |
 | 2 | blib_blib | €21,744.80 |
@@ -42,98 +29,37 @@ not listed teams or entries with a `ranked` flag alone. The final feed contains
 | 30 | alignas | €16,526.15 |
 | 31 | one boy | €16,241.42 |
 
-Leader **Juhus** is **€6,170.40 ahead of us**; tenth-place **Evil Club** is
-**€2,323.48 ahead**. Their public order counts are 474 and 443 respectively.
-Our exact fields are `marginCents: 1676047`, `revenueCents: 4058375`,
-`wonOrders: 376`, `onTimeShare: 0.976063829787234`, `undeliveredShare: 0`,
-`rank: 29`, `ranked: true`. The exact on-time percentage is
-**97.6063829787234%**, rounded here to two decimals.
+We finished **€6,170.40 behind Juhus** and **€2,323.48 behind tenth-place Evil Club**. They won 474 and 443 orders respectively.
+
+## Earlier events
+
+The [overnight event](surprise-final-postmortem.md) started at 23:00 UTC on 14 November. We joined late with Delta and finished 38th of 41, earning €2,374.14. That was a separate scored event, not the 29th-place final documented here. Its original audit could not establish whether organisers intended it as a test or the deciding final. The later final feed records a different start and result.
+
+[Ranking round 12](epsilon-prime-board-round12.md) also used Epsilon Prime and showed 34th of 51 at retrieval. It covered five secret weeks, while the final covered one. Different events are not a controlled comparison of model performance.
 
 ## Model and local provenance
 
-The final used **[Epsilon Prime](../../models/epsilon-prime.json)** with the
-**43% win target** (`win_target_bps: 4300`). Both the saved checkpoint and trace
-header agree on the full model settings below. The factory is normalized in
-the trace to `delta:make_delta`; the model file names the compatible
-`models.delta:make_delta` factory.
+The saved trace and checkpoint identify Epsilon Prime with the same full settings as [the model file](../../models/epsilon-prime.json). Key settings include `win_target_bps=4300`, `premium_min_slack_minutes=1440` and a service breaker at 95% over 1,440 simulated minutes. Breaker risk orders and pairing restoration are both zero. The trace uses the compatible `delta:make_delta` alias for the file's `models.delta:make_delta` factory.
 
-Read-only provenance was found in sibling worktree
-`/home/agent/.t3/worktrees/Cheap-Drive/final-prime/`:
+The trace’s final score agrees with all seven public score fields. It does
+not record the source revision, so the exact runtime commit remains unknown.
 
-- `runs/final/20261115T063024083406Z-final-fd21c913b2616e5aed02a.jsonl.gz`: header identifies final world `fd21c913b2616e5aed02a`, level 8, Epsilon Prime and `startsAt: "2026-11-15T07:00:00.000Z"`.
-- `runs/final/fd21c913b2616e5aed02a-checkpoint.json`: same world and model; `lastSeq: 14902`.
-- `runs/final/standby-1115.log`: completed result €16,760.47, 97.61%, 376 orders; matches the public feed. The trace's final saved score matches all seven public score fields exactly.
-- `models/epsilon-prime.json`: settings match the trace and checkpoint. The sibling's inspected HEAD is `6c1822e97409b9d6fcc6b07e05a7c34dcce21932`; **the actual runtime source commit is unverified**, because the trace does not stamp a source revision.
+| Inspected file | SHA-256 |
+| --- | --- |
+| Trace | `a08e4f9b0dc5e6d4045b7027cdaac656d45db4cd0202a73713d46b110b135584` |
+| Checkpoint | `b1305bc8f1990ed7b025a45be76dcb97a13b9f65b81b7358ede846924503ffc2` |
+| Model | `3c993472b9f4ab568b9499c11fc7503ec0d6147a76c23aa54e3c5acfa6c1dba0` |
 
-```json
-{
-  "max_km": 500,
-  "win_target_bps": 4300,
-  "opening_fee_bps": 8000,
-  "long_max_km": 700,
-  "pairs": 1,
-  "short_fee_km": 45,
-  "short_opening_fee_bps": 11000,
-  "short_km": 300,
-  "short_bps": 9300,
-  "premium_opening_fee_bps": 10500,
-  "premium_min_slack_minutes": 1440,
-  "delta_note_fixes": 1,
-  "delta_rescue_windows": 1,
-  "delta_wide_windows": 1,
-  "delta_private_delivery_rescue": 1,
-  "delta_pairing": "extended",
-  "pair_once": 0,
-  "pair_max_idle_minutes": 120,
-  "delta_pair_max_wait_minutes": 180,
-  "delta_pair_min_slack_minutes": 480,
-  "trade_ins": 1,
-  "delta_guarded_trade_ins": 1,
-  "delta_relaxed_slack_minutes": 300,
-  "delta_corridor_open_cap": 5,
-  "delta_intake_max_backlog": 12,
-  "long_markup_bps": 10500,
-  "epsilon_breaker": 1,
-  "epsilon_breaker_on_time_bps": 9500,
-  "epsilon_breaker_window_minutes": 1440,
-  "epsilon_breaker_risk_orders": 0,
-  "epsilon_breaker_restore_pairing": 0
-}
-```
-
-SHA-256 of the trace:
-`a08e4f9b0dc5e6d4045b7027cdaac656d45db4cd0202a73713d46b110b135584`.
-Checkpoint:
-`b1305bc8f1990ed7b025a45be76dcb97a13b9f65b81b7358ede846924503ffc2`.
-Model file:
-`3c993472b9f4ab568b9499c11fc7503ec0d6147a76c23aa54e3c5acfa6c1dba0`.
-These are hashes of the files inspected, not a claim that a runtime source
-checkout was immutable. Public results establish score and rank, not model provenance.
-
-## Evidence and caveats
-
-- [Final totals](../screenshots/final-totals.svg): top ten and our two neighbours on each side; exact cents, our team highlighted, zero-based bars.
-- [Real public-page leaders](../screenshots/final-leaders.png): “The final”, “Ended” and leaders; captured **2026-11-15 07:58:29 UTC**.
-- [Our public-page row](../screenshots/final-team.png): rank 29 and neighbours; captured **2026-11-15 07:56:53 UTC**.
-- [Round 12 results and provenance](epsilon-prime-board-round12.md).
-- [Round 11 closed-position correction](epsilon-board-round11.md#closed-round-update).
-
-PNGs are unaltered public-page browser captures at a **1280 × 1000 CSS-pixel
-viewport** (**2560 × 2000 image pixels**). Only scrolling was used; no data
-changed, rows hidden, cropping or annotation. The page rounds our margin to
-**€16,760** and on time to **97.6%**; the feed and chart retain cents.
-Screenshots and feed have separate retrieval times. Final status was ended
-at both. Results from different secret weeks are not paired model comparisons.
-
-This evidence refresh used only public GET requests/page loads and read-only
-local file inspection. It created or advanced no game world or run, loaded no
-team key, and did not signal or modify any existing running process.
+[Leaders](../screenshots/final-leaders.png) ·
+[Our row](../screenshots/final-team.png) ·
+[Gallery and capture times](../screenshots/README.md)
 
 ## Rebuild the charts offline
 
-The following Python snippet runs from the repository root with **Matplotlib
-3.11.2**. It reads the two frozen JSON snapshots and the existing round-9
-renderer, writes only the three new SVGs, and makes no network requests.
+The retained recipe below runs from the repository root with Matplotlib 3.11.2. It reads the frozen final and round-12 JSON plus the existing round-9 renderer, then writes `final-totals.svg`, `round12-totals.svg` and `round12-runs.svg`. It makes no network requests.
+
+<details>
+<summary>Offline chart recipe</summary>
 
 ```python
 import json, runpy
@@ -214,8 +140,4 @@ for name in ['final-totals.svg', 'round12-totals.svg', 'round12-runs.svg']:
     print(p.relative_to(root))
 ```
 
-Validation: all selected chart labels match the frozen public feeds; all five
-round-12 margins sum to the published total. The final saved score and all five
-completed round-12 trace scores match their public rows. SVGs parse, local
-documentation links resolve, PNG bytes match their original browser captures,
-and the offline snippet regenerates identical SVG bytes.
+</details>
