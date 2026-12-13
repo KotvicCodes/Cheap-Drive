@@ -1,15 +1,11 @@
-# Final runner recovery, 14 November 2026
+# Restarting during a live week
 
-The live command remains `python final.py models/delta.json`. Model settings,
-pricing formulas and `dispatch.play_model` are unchanged. Verification for this
-change was entirely offline; no worlds were created, advanced or deleted, and
-no team key was used.
+The [second test final](delta-test-final-2.md) gave us an unexpected test
+of recovery. The server kept advancing while our dispatcher was offline.
+To resume safely, we needed to recover both the jobs still in progress and
+what the dispatcher had learned before the connection dropped.
 
-## What tonight's trace actually shows
-
-Source: `20261114T174535Z-final-fbba6be07b1ee0c2e25e7.jsonl.gz`, with the
-`test-final-2000.log` console log supplied for this task. These private files
-are not included in this commit.
+## What happened during the outage
 
 - The last price request arrived at minute **6837**. There were **1,030**
   requests in total: **872** competitive quotes and **158** deliberate declines.
@@ -35,10 +31,10 @@ are not included in this commit.
   at minute **10857**, in response to a deadline warning, and **zero withdrawals**.
   It did not proactively reprice the eight restored open gigs at rejoin.
 - The last quoted markup was **16,675 bps**. Replaying all feedback with the
-  recorded action receipts reconstructs **16,180.99041248096 bps** after all
+  recorded action receipts reconstructs **16,180.99 bps** after all
   decisions. It reproduces **all 1,030 quote/decline pricing decisions exactly**.
-  History alone cannot identify the three rejected quotes and instead gives
-  15,891.47663692692 bps; this is why retaining local receipts matters.
+  An earlier replay without receipts counted three rejected quotes as
+  accepted and reconstructed 15,891.48 bps instead.
 
 The reproduced restart defects are real even though the live trace does not
 exercise a post-rejoin request or a restored active pair.
@@ -109,9 +105,10 @@ Keep `runs/final/` with the process when restarting. Server events do not expose
 quote acceptance/rejection, our timer/withdrawal decisions, rejected pair posts,
 original public supply inputs, or the exact wall-clock minute at which a delayed
 event was handled. Checkpoints and trace receipts preserve the available local
-evidence. If both are missing, replay assumes the normal historical quote was
-accepted; a lost request alone cannot prove that. Historical capacity-dependent
-admission/targets can also be approximate when a gig's old stops were changed.
+evidence. After the [overnight incident](surprise-final-postmortem.md),
+replay stopped treating a request as a submitted quote without a receipt.
+Without receipts, it may now miss genuine price feedback. Reconstructing
+past capacity can also be difficult if a job’s stops changed.
 
 For missing fee-age evidence, the order's win time is the conservative floor,
 so recovery never starts a fresh cheap ramp. Former visible pairs are excluded
@@ -140,37 +137,10 @@ reproduced exactly** (1,864 + 1,920 + 1,920). Fresh desks rebuilt at minutes
 orders, gig links, first-posted times, dealer/trust mappings, driver progress
 and active pair timing. No private fixture or reveal was committed.
 
-Run the suite with the SDK environment supplied for this task:
 
-```sh
-/home/agent/.t3/worktrees/Cheap-Drive/t3-a14884b2-9968a1fe51ca69bf/.venv/bin/python -m unittest discover -s tests
-```
+## Rehearsal limits
 
-## Operator rehearsal: deliberate kill and restart
-
-This is a future network rehearsal for an operator, not part of the offline
-verification above. Activate the SDK virtualenv and use the normal configured
-credentials. From this worktree:
-
-```sh
-python final.py models/delta.json --rehearse recovery-drill --quiet &
-runner_pid=$!
-```
-
-After there are won orders and a checkpoint, note the printed world ID and kill
-the runner (a formed pair makes a stronger drill):
-
-```sh
-kill -KILL "$runner_pid"
-python final.py models/delta.json --rehearse recovery-drill --quiet
-```
-
-The same seed/model resumes the unfinished world using a local rehearsal
-manifest, restarts its pacer from the saved server minute, and creates a new
-trace. Confirm the same world ID and a `model_rejoin` record with the restored
-markup/checkpoint sequence; check that open requests receive quotes and pairs
-retain or safely split their partners. Completed/deleted rehearsals start fresh.
-Use a new seed for a separate rehearsal. Practice pauses while its pacer is
-stopped, so this tests process recovery rather than a final continuing to move
-while the whole process is dead. Preserve the rehearsal world for inspection;
-this runner does not delete it.
+A practice rehearsal could stop and restart the runner on the same seed.
+The practice clock stopped with the pacer. In the final it kept ticking,
+so a successful rehearsal could only verify state recovery.
+[Final mode and recovery](../reference.md#final-mode-and-recovery)

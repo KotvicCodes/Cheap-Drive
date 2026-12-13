@@ -5,7 +5,7 @@ six sweeps, on eight seeds (`beta-01` … `beta-08`). Beta is described in
 [PROTOTYPES.md](../../PROTOTYPES.md). Alpha's results are in
 [alpha-results.md](alpha-results.md).
 
-## Headline
+## Margin and delivery performance
 
 | | Margin / week | Weeks ranked | On time, worst / mean | Orders / week |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ not a paired test.
 Per order, Beta earns about €44 against Alpha's €21: revenue €111, driver fees
 €65 (59% of revenue, Alpha 67%), refunds and failed visits under €2.
 
-## What changed, in the order it was found
+## How we chose the settings
 
 Each row adds one idea to the row above. Margins are means over the seeds
 played at that step, so rows are not all on the same seeds.
@@ -129,21 +129,7 @@ That placed 45th of the 58 teams ranked in the round when it closed (House best
   still read by the starter's reader, which misses the day. They cause most
   remaining failed visits.
 - Trade-ins and routes over 500 km are declined outright, not priced.
-- No final mode yet: Beta has only been played on practice clocks.
 
-## Reproduce
-
-```bash
-python scripts/sweep.py runs/beta/check plan.json
-```
-
-with `plan.json`:
-
-```json
-{"factory": "beta:make_beta", "level": 8,
- "seeds": ["beta-01", "beta-02", "beta-03", "beta-04", "beta-05", "beta-06", "beta-07", "beta-08"],
- "variants": {"beta": {"win_target_bps": 3000, "opening_fee_bps": 8000, "max_km": 500}}}
-```
-
-Practice worlds are deterministic: `beta-01` gives €8,694 and `beta-08` €8,743,
-with or without `"fast": true`.
+The [selected settings](../../models/beta.json) came from practice seeds
+`beta-01` through `beta-08`. [Gamma](gamma-results.md) tackled the longer
+routes and note-reading problems that remained.

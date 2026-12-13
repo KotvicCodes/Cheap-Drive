@@ -77,42 +77,11 @@ against selecting those controls:
 The same four seeds with notes + pairs + segments and supply controls disabled
 gained €1,846.53/week. These supply diagnostics did not alter the frozen selection.
 
-## Frozen confirmation plan
+## How we tested the revision
 
-Selection was frozen at 13:58 UTC, before any candidate result on `gamma-v09`
-through `gamma-v16`. The cached unchanged-Beta baseline uses those exact seeds.
-Remaining supply screening is diagnostic and cannot change the selected arm.
-Source copies and SHA-256 manifests are retained privately with every job.
-
-Factory: `gamma_notes:make_gamma_notes_pairs`.
-
-```json
-{
-  "max_km": 500,
-  "long_max_km": 700,
-  "win_target_bps": 3000,
-  "opening_fee_bps": 8000,
-  "pairs": 1,
-  "short_fee_km": 45,
-  "short_opening_fee_bps": 11000,
-  "short_km": 45,
-  "short_bps": 9200,
-  "premium_opening_fee_bps": 10500,
-  "premium_min_slack_minutes": 600
-}
-```
-
-Brake and supply controls stay disabled. Pair defaults are fresh opening 7200
-bps, waiting-car rescue opening 7800 bps with a new 60-minute flat period, and
-at most 60 minutes of idle wait at the second pickup. Other guarded-route and
-fee defaults remain unchanged.
-
-Acceptance requires all eight fresh weeks ranked, worst on time at least 93%,
-mean paired gain at least €500/week, at least six positive paired weeks, and
-pooled long-route lateness at most 5%. A repeat of one screening seed must also
-reproduce its score and ledger using the final code with supply controls off.
-No settings may be changed using these confirmation outcomes. A failed gate
-leaves Beta as the ranking model.
+At 13:58 UTC we froze the [Gamma settings](../../models/gamma.json)
+before seeing any Gamma results for `gamma-v09` through `gamma-v16`.
+We compared the revised model to unchanged Beta on those same seeds.
 
 ## Confirmation verdict
 
@@ -144,32 +113,8 @@ A practice-server restart returned HTTP 502 and interrupted active worlds.
 Incomplete attempts were discarded and rerun on the same seeds with unchanged
 code and settings; no candidate was retuned. Confirmation had 22 failed-visit
 events across 11 unique orders, so the remaining parser limitations still matter.
-Further settings experiments were parked before launch for [Delta](delta-handoff.md).
 
-## Limits and verification
-
-The note parser has bounded Finnish/Swedish/English vocabulary. A remaining
-screening failure involved a misspelled weekday; finding a readiness clock does
-not mean the complete date was understood. An offline fact-coverage audit cannot
-establish that every failed visit will be prevented.
-
-Practice weeks are deterministic for shared seeds. Eight fresh confirmation
-weeks can reject this candidate but cannot guarantee performance on every
-market or final clocks. The runner maintains up to eight unfinished practice
-worlds and refills slots as jobs finish. Running jobs use immutable source
-copies; raw traces, reveals, job records and credentials remain git-ignored.
-
-The implementation passes 226 offline tests on Python 3.9 and 3.14. GitHub CI
-covers Python 3.9, 3.12 and 3.14. Historical Beta is unchanged.
-
-To reproduce a paired comparison with the selected configuration, load practice
-credentials and run from the repository root:
-
-```bash
-python compare.py run --model-a models/beta.json --model-b models/gamma.json \
-  --levels 8 --seeds gamma-v09 gamma-v10 gamma-v11 gamma-v12 \
-    gamma-v13 gamma-v14 gamma-v15 gamma-v16 \
-  --workers 8 --fast --output runs/gamma/reproduce-confirmation
-```
-
-Those seeds are now exposed. Delta must reserve new seeds for its own confirmation.
+The [remaining note cases](delta-handoff.md) explain two of the issues we
+carried into Delta. The original [eight paired weeks](../demo-video/data/paired-weeks.csv)
+are available for inspection. The event service would be needed to play
+them again.

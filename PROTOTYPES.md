@@ -1,266 +1,201 @@
-# Prototype conventions
+# From Alpha to Epsilon
 
-## Names
+We started with a question about pricing. What should a dealer pay to get
+a car from one town to another? By the final we were asking a different
+question. Could we afford to win another order?
 
-Use one Greek letter for each successive prototype, starting with **Alpha**:
+| Strategy | Main decision | Practice evidence |
+| --- | --- | --- |
+| [Alpha](#alpha) | Estimate what a driver will cost | [Price tuning](docs/research/alpha-results.md) |
+| [Beta](#beta) | Learn from dealer decisions and time driver raises | [Fee schedules](docs/research/beta-results.md) |
+| [Gamma](#gamma) | Check notes and pair compatible trips | [Eight new weeks](docs/research/gamma-recovery-results.md) |
+| [Delta](#delta) | Take more work by widening pickup windows | [Capacity study](docs/research/delta-results.md) |
+| [Epsilon](#epsilon) | Tighten intake when deliveries slip | [Win targets](docs/research/epsilon-prime.md) |
 
-Alpha → Beta → Gamma → Delta → Epsilon → Zeta → Eta → Theta → Iota → Kappa → Lambda → Mu → Nu → Xi → Omicron → Pi → Rho → Sigma → Tau → Upsilon → Phi → Chi → Psi → Omega.
-
-Use the title-case name in reports and lowercase filenames, such as
-`models/alpha.json`. The existing fixed-price model and official starter are
-pre-Alpha baselines; preserve their identities for comparison. Parameter tuning
-within a prototype does not automatically need a new Greek letter. Introduce
-the next name when we agree on a new strategy experiment.
-
-## Discussion and publication
-
-Discuss the strategy with the user before writing prototype code. Keep work
-local until the user explicitly approves publishing the PR. Put each
-prototype's code, model configuration, tests and technical documentation in its
-PR; changes go through PR review rather than directly to `main`. Approval to
-publish a PR does not authorize merging it.
-
-Keep the evolving story, brainstorming history, personal reasoning and lessons
-in `prototype-story/STORY.md`. The directory `/prototype-story/` is gitignored.
-Append to the story as prototypes evolve so earlier decisions and results
-remain intact. Do not include this journal in a commit, PR description,
-issue, Actions artifact or other publication. Technical specifications needed
-to review the implementation belong in the PR, with the user's approval.
-
-Git ignores do not remove tracked history, prevent force-adding files or back
-up local files. The story stays in this checkout unless separately backed up
-privately. Public challenge constraints live in [docs/challenge.md](docs/challenge.md),
-operational instructions in [docs/reference.md](docs/reference.md), and measured
-prototype evidence in `docs/research/`; these are separate from the local story.
+For paired comparisons we ran two strategies on the same level-8 practice
+weeks. We used some weeks to choose settings and set others aside to test
+those choices. The [public rounds](docs/research/README.md) used different
+weeks, so their totals can’t tell us how much a change helped.
 
 ## Alpha
 
-Alpha prices each request from its route, the estimated nearby driver supply
-and a per-dealer margin that reacts to quote wins and losses.
+[Alpha](models/alpha.py) built quotes from estimated cost. It took the greater
+of the reference fee and a distance charge, added travel to the first pickup,
+then added a dealer margin and a surcharge inversely proportional to estimated
+nearby supply. Quote wins raised that dealer's margin and losses lowered it.
+The official starter still controlled driver fees and delivery execution.
 
-For each feasible delivery option, Alpha quotes in euros:
+Supply estimates used public driver qualifications, visible or recently
+observed positions, home towns and estimated time-window feasibility. Internal
+reservations avoided reusing a candidate across pending quotes, but could not
+confirm hidden driver availability. Alpha often produced identical prices for
+options with different list prices. Its quote feedback also differed from the
+actual dealer-trust rule, which rewards on-time deliveries rather than wins.
 
-```text
-C = max(reference fee, distance coefficient × route km)
-    + pickup coefficient × km to the first pickup
-Q = C + max(minimum margin, dealer margin × C)
-    + scarcity coefficient / (nearby candidate drivers + 1)
-```
-
-The proposed starting coefficients are €0.45/km for the route, €0.30/km to
-pickup, €40 scarcity, 25% initial dealer margin and €20 minimum margin.
-Feedback increases a dealer's margin by 3 percentage points after a quote win
-and decreases it by 3 points after a loss, bounded between 15% and 60%.
-Rejected actions and deliberately uncompetitive declines do not train it.
-Prices are rounded upward once to whole cents. The reference fee covers the
-whole request, including both trade-in legs.
-
-`models/alpha-proposed.json` preserves those starting values. The initial
-comparison uses `models/alpha-conservative.json`: €0.70/km, €0.50/km, €80
-scarcity and 35% initial margin, with the same feedback bounds and step.
-`models/alpha.json` holds the tuned configuration: €0.53/km route, €0.59/km
-pickup, €147.50 scarcity, 14% initial margin within 1–37.5%, a 7-point
-feedback step, €5 minimum margin and a 60 km nearby radius. It was selected
-by an automated level-8 search on six shared practice seeds; see Evaluation.
-
-### Public inputs and limits
-
-- Road distances and driving minutes come from the official map. Route
-  distance includes repositioning between consecutive cars.
-- Candidate drivers meet the public premium-rating/experience requirements,
-  are not held by one of our gigs or reserved by another pending quote, and
-  pass an estimated time-window check for the option. Reserve one candidate
-  per quote until it loses, is rejected, is cancelled, or receives a booking.
-  These reservations are internal estimates; they do not book real drivers.
-- Use a driver's visible or last observed position for up to two world hours;
-  otherwise use the public home town. The nearby radius is 50 road km.
-  Private daily schedules, other companies' work and public-transport costs
-  are hidden. Counts therefore estimate supply, not confirmed availability.
-- Window checks allow 30 world minutes after the response deadline for
-  posting/booking, account for public opening hours and the starter's limited
-  note parser, and include its charging delay. Hidden constraints, manual
-  gearboxes and notes the parser misses can still invalidate a delivery.
-- Alpha evaluates every offered option, but declines combined multi-car
-  routes over the 12-hour driving cap rather than planning split capacity.
-  When no candidate appears feasible, it sends a deliberately uncompetitive
-  quote to avoid silence's goodwill cost. Even that quote could theoretically
-  win; it is not an API-level rejection.
-- Driver fees, posting, recovery and delivery execution use the official
-  starter. A cost estimate neither sets driver pay nor guarantees profit.
-  Escalation, incidents and scarcity can cost more than the estimate.
-- Levels 1–3 retain starter quotes without competitive-price learning.
-
-### Evaluation
-
-Use the existing `compare.py` from PR #1. Initial tuning compares both sets at
-level 8 on `alpha-tune-01` and `alpha-tune-02`. Keep
-`alpha-validation-01` separate from tuning. All are ordinary practice worlds,
-not ranking or final runs. Execute sequentially and do not disturb another
-process's worlds; the team shares a limit of eight unfinished worlds.
-
-Rank candidates by qualified weeks first, then mean gross margin across all
-sampled weeks. Do not recommend either if neither qualifies. Inspect won
-orders, late/undelivered work and action failures alongside the ranking: fewer
-orders can make qualification easier. A few seeds are a pilot experiment,
-not proof of generalization. Save configuration, code hashes, traces and raw
-scores under ignored `runs/`, and append the private interpretation to the
-local story.
-
-The selected configuration came from an automated search (Optuna TPE) over
-the nine settings, playing each candidate on the same six level-8 practice
-seeds. Per week, loss = −margin + 1000·max(0, 92 − on-time %)²; a week that
-misses the delivery minimum scores 20,000 plus the shortfall, whatever its
-margin. A candidate's loss is the mean over seeds plus half the standard
-deviation. Candidates clearly worse than the median after two seeds stopped
-early. Selection on fixed seeds can overfit; separate holdout seeds are the
-check, and small differences between top candidates are noise.
-
-Measured results and the reasons Alpha trails the leading teams are in
-[docs/research/alpha-results.md](docs/research/alpha-results.md).
+An Optuna TPE search tuned nine coefficients on six fixed seeds. The
+[selected configuration](models/alpha.json) averaged about €6,200/week on
+those tuning seeds, versus about €1,400 for the hand-chosen proposal, but its
+worst week was only 91.2% on time. Driver fees consumed 67% of revenue.
+The scarcity term mostly priced scarce work out of the market, while the
+starter's fee escalation and failed visits remained costly. We needed control over driver fees as well as prices. See [Alpha results](docs/research/alpha-results.md).
 
 ## Beta
 
-Beta changes two things Alpha left alone or got wrong: how the quote is
-anchored, and who owns the driver fee. It has three tuned parameters
-(`models/beta.json`).
+[Beta](models/beta.py) replaced the cost formula with each option's list price
+multiplied by a learned market markup and dealer trust. The markup started at
+1.5, stayed between 1.2 and 2.0, and moved after competitive wins and losses
+toward a 30% win target. Trust added 1% per on-time order for that dealer,
+capped at 25 orders, with late deliveries halving the count.
 
-### Quote: list price times a markup that follows the market and dealer trust
+Beta also took control of driver pay. Ordinary gigs opened at 80% of the
+reference fee and rose through eight fee levels toward 150%, timed around the
+last feasible pickup rather than simply the time since posting. The starter's
+hourly escalation had made next-day work expensive before drivers could book
+it, and traces showed drivers increasingly waiting for raises. Urgent rescue
+retained the starter's steep fees.
 
-```text
-quote(option) = option's list price x markup x (1 + 0.01 x dealer's on-time orders, at most 25)
-after a win:   markup x (1 + 0.02 x (1 - win share))
-after a loss:  markup x (1 - 0.02 x win share)
-```
+Admission mattered as much as price. The [selected model](models/beta.json)
+required eight hours from the dealer's decision to the last feasible pickup,
+declined trade-ins and capped routes at 500 km. Before that cap, one of eight
+weeks fell to 86.4% on time. The cap gave up roughly €850/week but restored
+qualification on all eight, averaging €10,786/week with 93.9% worst service.
+These were selection seeds, and Alpha's reported average used different seeds.
 
-- Each option is priced from its own list price, so the dealer still chooses
-  by speed. Alpha built a price up from a cost floor and sent the same price
-  for every option; that priced long lanes out of the market.
-- The steps cancel when the share of won quotes equals `win_target_bps`
-  (30%), so the markup settles where this week's competitor gives that share.
-  It starts at 1.5 and stays within 1.2-2.0. A world's competitor level
-  (26-54% above list), its day factors and the price-war day are never
-  observed; wins and losses are.
-- The trust term is the level-8 rule itself: a dealer accepts 1% more per
-  order delivered to it on time, up to 25, and a late order halves the count.
-  Beta counts it from its own ledger: a revenue line adds one, a late refund
-  takes that back and halves.
+Plate and manual-licence detection removed some execution failures, but dated
+readiness notes still caused problems. At competitive levels, Beta declined a job by quoting ten times the list
+price. Silence cost dealer goodwill. These quotes could technically win,
+so Beta excluded them from its price feedback.
 
-### Driver fee: open low, pay for time only when time is short
-
-```text
-fee(t) rises in 8 even steps from opening_fee x typical fee at posting
-       to 1.5 x typical fee at the deadline warning (3 hours before the last pickup)
-```
-
-The starter opens at the typical fee and adds 10% every hour whatever the
-deadline. A next-day car then climbs to 1.5x on the evening before, while most
-drivers cannot yet book that day, and drivers learn that our fees rise. Beta
-opens at `opening_fee_bps` (80%) and spreads the same rise over the time the
-order really has. After the deadline warning the starter's steep rescue fees
-still apply. Steps are never closer than an hour.
-
-### What Beta declines
-
-A decline is a quote at ten times the list price: it costs no goodwill, and it
-does not teach the markup.
-
-- Routes longer than `max_km` (500 km).
-- Options that leave a driver less than 8 hours between the dealer's decision
-  and the last pickup that still meets the deadline (by road minutes, stated
-  closing times and the car's ready time). Other options of the same request
-  are still quoted.
-- Trade-ins (two cars).
-
-### Also
-
-- Notes: a car without plates is posted `withPlates`, a manual gearbox with a
-  manual-licence audience. Other notes stay with the starter's reader.
-- Levels 1-3 keep starter quotes.
-- Posting, retries, expiry and deadline rescue are the starter's.
-- `passive_wake_events` is declared, so fast practice (`--fast`) can deliver a
-  lost quote with the next decision event; the markup step still happens
-  before that decision.
-
-### Evaluation
-
-`scripts/sweep.py` plays a grid of settings on shared seeds, eight worlds at a
-time, and keeps every trace and reveal under ignored `runs/`. `scripts/board.py`
-plays ranking runs. Results, the rejected variants and the limits are in
-[docs/research/beta-results.md](docs/research/beta-results.md).
+Official round 5 placed Beta 41st of 65 ranked teams at close, with about
+€50,541 across five qualified weeks. Its roughly 250 orders/week still trailed
+leading teams' volume. See [Beta results](docs/research/beta-results.md).
 
 ## Gamma
 
-The selected [models/gamma.json](models/gamma.json) uses
-`models.gamma_notes:make_gamma_notes_pairs`. Its implementation lives in
-[models/gamma_notes.py](models/gamma_notes.py), alongside the other model code
-and JSON configs. It combines guarded long routes,
-note-aware dispatch, short/premium segment controls and corrected two-car pairs.
+Gamma first tried reopening routes from 500 to 700 km under stricter admission.
+The original candidate gained €830/week against Beta on eight fresh paired
+weeks, but qualified on only seven. Its 89.956% worst week failed the 90%
+threshold despite rounding to 90.0%. That candidate was rejected, as recorded
+in [historical Gamma results](docs/research/gamma-results.md).
 
-### Admission and fees
+The [selected Gamma](models/gamma.json) combined guarded routes with
+[note-aware planning](models/gamma_notes.py) and [two-order pairing](models/gamma_pairs.py).
+Readiness and relative dates were anchored to request arrival. Pickup and
+delivery hours, release times, promises, plates and charging informed quoting,
+posting and fee timing. Recurring business hours survived recovery to a later
+valid day. The bounded parser still missed some notes.
 
-The global win target remains 30%. Routes above 500 km and up to 700 km require
-`next_day` or `within_3_days`, at least 24 hours of true pickup slack, and fewer
-than three long orders waiting for drivers. Long singles open at 1.0 × reference
-fees. Other normal singles open at 0.8 ×, with a 1.10 floor below 45 km and a
-1.05 floor for premium cars. Routes below 45 km receive an 8% quote discount;
-premium options require at least ten hours of slack. Floors combine by maximum.
+[Route and segment controls](models/gamma.py) kept the 30% win target. Routes
+above 500 km required next-day or three-day options, at least 24 hours of true
+pickup slack and fewer than three long orders awaiting drivers. Long singles
+opened at 100% of reference fees. Below 45 km, quotes received an 8% discount
+and opening fees a 110% floor. Premium cars required ten hours of slack and a
+105% opening floor. Overlapping floors combined by maximum.
 
-The note-aware factory uses arrival-anchored readiness, release times, promises
-and independent pickup/delivery hours when quoting and posting. Expired windows
-roll to a valid business day instead of deleting closing hours. Fee ramps use
-the last feasible pickup. Plate, charging and manual-licence requirements survive
-reposting and pair planning. The bounded parser still misses some notes.
+Pairs reduced driver cost by serving two single-car orders together. Fresh
+pairs opened at 72% of summed reference fees. Waiting-car rescue pairs opened
+at 78% with a new 60-minute flat period. Pair creation started a new fee clock,
+while fallback singles retained their age. The planner checked transfers,
+windows, audiences and the driving cap, rejecting second-pickup idle waits
+above 60 minutes. Brakes, roster scaling and town caps did not justify selection.
 
-Pairs combine two eligible single-leg orders. Fresh pairs open at 0.72 × summed
-reference fees; waiting-car rescue pairs open at 0.78 × with a new 60-minute flat
-period. Their fee clock starts at pair creation, while fallback singles retain
-their original age. Pair planning rejects more than 60 minutes of idle wait
-at the second pickup; 60 minutes is accepted. Transfer distance, total drive,
-service needs, audiences and visit windows retain their feasibility checks.
-
-### Optional experiments
-
-Brake, roster scaling, town caps, tables, trust-building, capacity controls and
-stale-gig fee review remain disabled in the selected model. Neutral defaults
-preserve historical core behavior: `gamma:make_gamma` with no long corridor
-reproduces Beta. That core parity does not apply to the selected note/pair factory.
-The corrected brake arm and the proposed supply policies did not justify promotion.
-
-### Evaluation
-
-The selected model ranked all eight screening weeks and all three known weak
-weeks, then passed a separate frozen eight-seed confirmation: **8/8 ranked,
-8/8 positive, +€2,030.845/week**, with 96.947% worst on time. Long-route lateness
-was 1/148 (0.68%). A repeat using final code reproduced score, ledger, events,
-visit failures and rejections exactly. See [recovery results](docs/research/gamma-recovery-results.md)
-for every paired week and the limits; the failed original guarded-700 candidate
-is documented in [historical Gamma results](docs/research/gamma-results.md).
-
-These are ordinary-practice results. Final clocks still require their own runner
-and validation. Further experiments are reserved for [Delta](docs/research/delta-handoff.md).
+After screening and known-difficult-week diagnostics, a frozen eight-seed fresh
+confirmation qualified every week and improved margin in all eight against
+Beta. The gain was €2,030.85/week, with 96.95% worst on time and one late or
+undelivered order among 148 long-route orders. See [Gamma recovery results](docs/research/gamma-recovery-results.md).
 
 ## Delta
 
-Delta started with repository cleanup and documentation consolidation, then
-screened pricing, intake, learner and lane experiments against frozen Gamma.
-None of those held on fresh weeks.
+Delta's early pricing, lane and learner experiments did not hold on new weeks.
+[Early Delta](models/delta-early.json) instead retained Gamma's settings and
+added bounded note corrections and rescue-window handling for stranded orders.
+It beat Gamma on all eleven previously unseen weeks by €682/week, or
+€518/week across 27 paired weeks. Selection occurred after the first seven
+of those eleven new weeks, so the whole block was not untouched confirmation.
+The repairs were bundled, and the evidence attributed the gain mainly to
+rescue handling. See [Delta results](docs/research/delta-results.md).
 
-**Early Delta** ([models/delta-early.json](models/delta-early.json)) is Gamma's
-settings plus two repairs in `delta:make_delta`: bounded note corrections and
-rescue-window handling for orders Gamma could not repost. On eleven unseen
-practice weeks it beat Gamma 11/11 by €682/week; over 27 paired weeks +€518/week.
+The next change addressed volume. Early Delta had strong margin per won order,
+but won far fewer orders than leading teams. A [capacity audit](docs/research/delta-capacity-levers.md)
+found roughly 141 posted gigs expiring unbooked per week, with expiries involved
+in 64 of 78 late or undelivered orders. Better prices alone could not fix that
+execution bottleneck.
 
-**Delta** ([models/delta.json](models/delta.json)) changes what the model
-optimises: orders delivered per driver rather than margin per order. A capacity
-audit found a third of posted gigs expiring unbooked, and the board showed the
-top ten winning 400–500 orders a week at about our unit margin while we won 250.
-Delta adds three verified dispatch fixes (`delta_wide_windows`,
-`delta_private_delivery_rescue`; the EV rule fix exists but is off), wider
-pairing (`delta_pairing="extended"`) and a 42% win target. Against Early Delta on
-19 paired weeks: +€1,664/week, 17 weeks ahead, 342 orders a week instead of 257,
-expired gigs down from about 140 to 25 a week, no unranked week; on time
-averages 95.7% against 96.9% and the weakest week was 91.1%. `final.py` plays
-either model on the live final clock. See the
-[investigation results](docs/research/delta-results.md),
-[next steps](docs/research/delta-next-steps.md) and
-[testing plan](docs/research/delta-testing-plan.md).
+[Delta's dispatcher](models/delta.py) offered stops over the feasible span
+instead of one day, rescued overdue private deliveries and extended pair
+search to 90 km of transfer and 12 hours of total driving. Capacity improvements
+alone barely changed wins because the learner still targeted 30%. The
+[selected Delta](models/delta.json) therefore combined them with a 42% win
+target. An independently tested EV charging-rule correction lost margin and
+remained off.
+
+Against Early Delta on 19 paired weeks, Delta won about 342 orders/week instead
+of 257 and gained €1,664/week, with 17 positive weeks and every week qualified.
+The eight fresh weeks alone gained €1,389/week, positive in seven. Expired-gig
+events fell from roughly 141 to 25/week on the eleven screening weeks. The
+tradeoff was service headroom, with mean on time falling from 96.9% to 95.7%
+and the worst week reaching 91.1%. Higher win targets flattened margin and
+eventually produced unqualified weeks. A backlog brake surrendered margin
+without consistently repairing the difficult weeks.
+
+Live operation became a separate engineering requirement. [The final runner](final.py)
+and [recovery logic](recovery.py) added checkpoint and receipt-based rebuilding
+of learned prices, trust, fee ages and pair state. History replay suppressed
+past actions. This addressed restart defects that ordinary practice scores
+could not validate, with [recovery evidence](docs/research/final-rejoin-recovery.md)
+kept separate from strategy comparisons.
+
+## Epsilon
+
+Epsilon explored how to retain Delta's volume with more service headroom.
+[Early Epsilon](models/epsilon-early.json), also preserved as
+[epsilon.json](models/epsilon.json), changed only premium minimum slack from
+ten to 24 hours. Across 34 paired weeks it gained €123/week against Delta,
+positive in 21, with a 91.496% worst week. That cleared official qualification
+but narrowly missed the stricter 91.5% research gate. The fresh eight-week
+subset gained €291/week. Many projected-lateness and pickup-opportunity brakes improved
+some service measures but cost margin or failed difficult weeks. The
+[tuning record](docs/research/epsilon-tuning.md) preserves these rejected arms.
+
+[Epsilon Medium](models/epsilon-medium.json) combined re-pairing, guarded
+round-trip trade-ins and selective intake expansion. Waiting singles could be
+paired again within three hours of first posting with at least eight hours of
+pickup slack, and second-pickup idle wait could reach two hours. It allowed five
+hours of slack for nonpremium, nonprivate singles up to 150 km, and raised the
+long-order cap to five when unbooked backlog was at most twelve. Its quote
+factors became 93% below 300 km and 105% above 500 km, with ordinary factors
+between those bands. The separate short-route opening-fee threshold stayed
+45 km. Its 44% win target sought more work, but a fresh week finished at
+89.329% on time. Extra gross margin did not compensate for losing qualification.
+
+[Epsilon Prime](models/epsilon-prime.json) retained that stack and added a
+[week-long breaker](models/epsilon_breaker.py). After at least twenty resolved
+orders in the trailing 24 world hours, realized service below 95% latched a
+more conservative intake policy. It capped the win target at 42%, restored
+Gamma's short and long quote factors, and disabled new trade-ins, relaxed
+slack and the corridor-cap override. It retained the expanded pairing policy
+and existing gigs, including routing for already accepted trades. The selected
+breaker used realized service rather than the separate pickup-risk trigger.
+
+The first version of Prime targeted 44%. Across
+[38 paired weeks](docs/research/epsilon-tuning.md) it earned €456 more per
+week than Early Epsilon and qualified every time. Its weakest week reached
+90.09% on time. The later
+[eight-seed target comparison](docs/research/plans/epsilon/prime-win-sensitivity-results.json)
+favoured 43%, gaining €432/week against 44% with all eight weeks qualified and
+91.38% worst service. Those selected stress seeds were not fresh confirmation.
+The current manifest and recorded official runs use 43%. Earlier Prime
+aggregates describe a different configuration.
+[Prime's selection and recovery checks](docs/research/epsilon-prime.md) document
+the breaker and its restoration after restart.
+
+## Official outcome
+
+Prime qualified on all five weeks of [round 12](docs/research/epsilon-prime-board-round12.md),
+with €69,640.20, 97.25% aggregate on time and 1,779 orders. Its latest saved
+standing was 34th of 51 ranked teams, with no explicit round-closed flag.
+
+In the [Spread final](docs/research/final-board.md) on 15 November 2026,
+Prime finished 29th of 58 ranked teams with €16,760.47 gross margin, 97.61% on
+time and 376 orders. Tenth place earned €19,083.95. The [saved leaderboard](docs/research/final-board-public.json)
+records the final scores.

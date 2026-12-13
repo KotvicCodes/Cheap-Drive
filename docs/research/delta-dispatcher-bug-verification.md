@@ -1,12 +1,10 @@
-# Dispatcher hypothesis verification
+# Three constraints that changed dispatch
 
-Verified against the public official [Rules](https://spread.bahnexpress.com/kit/RULES.md),
-[Handbook](https://spread.bahnexpress.com/kit/HANDBOOK.md) and pinned installed
-`spread` starter/types on 2026-11-14. No game clients, team keys or live worlds
-were used. Each repair is an independent integer `0`/`1` argument of
-`delta:make_delta`, default `0`; `models/delta.json` is unchanged.
+We checked three decisions in Early Delta against the
+[Spread rules](../challenge.md) and the official starter. The
+[Delta factory](../../models/delta.py) lets each change be tested independently.
 
-## Private-delivery rescue: confirmed
+## Rescuing a late private delivery
 
 Rules, Gigs:
 
@@ -48,7 +46,7 @@ changing only this switch yields a route in all three. These are distinct
 orders. Diagnostics do not retain retry flags, so this is a bounded window
 recheck rather than full counterfactual simulation.
 
-## Unconditional single-day stop windows: confirmed
+## Showing a driver the full pickup window
 
 Rules, Gigs: a stop without an explicit window uses the order's window and
 deadline, cut to stated site hours; drivers plan visits when the stated hours
@@ -90,7 +88,7 @@ so the claim of *more expirations than Beta* is unverified. An offline pair
 fixture confirms that the narrow windows can reject a pair which the wider
 windows make feasible; the number of newly feasible real pairs is unmeasured.
 
-## EV charging: confirmed
+## When to allow charging time
 
 Rules, Handling cars 3:
 
@@ -115,43 +113,11 @@ across **54 distinct legs**, among 182 low-charge EV pickup postings. Repeated
 posts of a leg are counted separately as postings; this is not a count of
 127 charging stops actually performed or fees paid.
 
-## Validation and hand-off
+## What we kept
 
-`tests/test_delta_dispatch.py` adds neutral-off byte parity for each switch,
-strict integer validation, all 32 combinations of the five note/rescue/new
-switches, boundary distance/charge checks, booked slots and grace, recurring
-hours and weekdays, deadlines, readiness/release, opening calendars, charging,
-plates, sequential repositioning and pairing coverage. Existing Gamma/Delta
-neutral-parity tests remain intact.
+The audit used eleven Early Delta weeks, `delta-f1-s01` through `s11`.
+We matched each action to its batch result and counted events once by
+sequence number. The later [paired comparison](delta-results.md) kept
+wider windows and private delivery rescue. The EV change stayed off.
 
-Full offline command:
-
-```sh
-/home/agent/.t3/worktrees/Cheap-Drive/t3-a14884b2-9968a1fe51ca69bf/.venv/bin/python -m unittest discover -s tests
-```
-
-All **328 tests pass**, including 23 new dispatcher tests. The first EV,
-private-delivery and wide-window deliveries passed the full suite at 310,
-316 and 325 tests respectively before their separate commits and pushes.
-
-Raw traces/reveals were read only from `runs/delta-final/{b5,b6,b8}` in the
-measurement worktree, seeds `delta-f1-s01` through `s11`. Action intents were
-matched to saved batch results, and events deduplicated by sequence. The
-private local `runs/dispatcher-bug-audit/` contains the public rule snapshots,
-offline counting script and detailed count output; raw run details are not
-committed. Profits, causally avoided expirations and effects on real pairing
-remain for the measurement queue.
-
-Branch: `t3/verify-dispatcher-bugs` (the supplied worktree's existing branch).
-Repair commits, pushed before queueing:
-
-- EV: `621d01afeab7e46384712a986553eea29a7d0282`.
-- Private delivery: `293e9302c1ede4a271b0611a14ab50aa3e6d3963`.
-- Wide windows: `58ebe840239450841852700fa5a8d0ee53e5108d`.
-
-Priority-8 queue files were atomically written to the measurement worktree's
-`runs/queue/pending/` immediately after their pushes:
-`dispatcher-ev-rule.json`, `dispatcher-private-delivery.json`,
-`dispatcher-wide-windows.json`, and `dispatcher-all-fixes.json`. Each single
-variant enables only its own new switch on the exact settings object from
-`models/delta.json`; the combined variant enables all three. No PR was opened.
+[Full event notes](https://github.com/KotvicCodes/Cheap-Drive/blob/ba2ff5ebc97d5c2e5fde94e8295809cd7d1d0e6d/docs/research/delta-dispatcher-bug-verification.md)

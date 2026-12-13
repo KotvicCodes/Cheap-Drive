@@ -1,10 +1,10 @@
-# Alpha results: why it trails the leaders
+# Why Alpha fell behind
 
 Measured on level-8 ordinary practice worlds, November 2026. Alpha is the
 quote-pricing prototype described in [PROTOTYPES.md](../../PROTOTYPES.md); it
 keeps the official starter's driver fees, posting and delivery execution.
 
-## Headline
+## Pricing trials
 
 | | Margin / week | On time |
 |---|---|---|
@@ -107,19 +107,9 @@ therefore use the list price as a proxy, not the competitor's price.
   eight untouched seeds is the guard against overfitting, and small
   differences between the top candidates are noise.
 
-## Directions for Beta
+## What changed next
 
-- Admission control: cap expected wins by deliverable capacity, and target
-  95% on time in every week.
-- Price each option separately, anchored to its list price, and learn the
-  competitor's level per lane and option instead of building up from a cost
-  floor.
-- Replace the scarcity markup with capacity-aware acceptance: win scarce
-  work when a driver can actually be secured, and decline it otherwise.
-- Own the driver-fee schedule: open lower where supply is good, and escalate
-  earlier for urgent or scarce gigs to cut drops and expiries.
-- Detect plate and readiness requirements before posting, to remove most
-  failed visits.
-- Track level-8 dealer trust from on-time and late deliveries, not from quote
-  wins and losses.
-
+[Beta](beta-results.md) priced each option from its own list price and took
+control of driver fees. It also tracked dealer trust from successful deliveries.
+Alpha had treated winning a quote as evidence of trust before anyone had
+delivered the car.
