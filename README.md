@@ -2,10 +2,12 @@
 
 ![1st place, Codex Award at HackJunction 2026](docs/readme/codex-award.png)
 
-**Cheap-Drive won first place in the Codex Award at HackJunction 2026.**
-We built it as **Guardians of the Moonlight** for Bahn’s Spread challenge.
-It’s a Python dispatcher that quotes car deliveries across Finland, hires
-drivers and decides when two cars can share a trip.
+Cheap-Drive won the **Codex Award** at HackJunction 2026. Our team,
+**Guardians of the Moonlight**, built it for Bahn’s Spread challenge.
+
+Cheap-Drive is a Python dispatcher for a simulated car delivery business
+in Finland. It quotes dealers, hires drivers and works out when one driver
+can deliver two cars in sequence.
 
 [Watch the 72-second film](https://kotviccodes.github.io/Cheap-Drive/video/) ·
 [Explore a practice week](https://kotviccodes.github.io/Cheap-Drive/) ·
@@ -17,18 +19,19 @@ In Spread, you keep the difference between what dealers pay and what it costs
 to deliver their cars. Finish below **90% on time** and the whole week
 drops out of the rankings.
 
-Our first attempt at longer routes earned an extra €830 a week in practice.
-Then we got a week with **89.96%** on time. At one decimal place, that rounds
-to 90.0%. The scoring rule used the full number.
+We let Gamma bid on routes up to 700 km, up from Beta’s 500 km limit.
+That change earned an extra €830 a week on average. But on [one of the
+eight test weeks](docs/research/gamma-results.md), only **206 of 229 orders**
+arrived on time. That’s 89.96%. One more on-time delivery would have
+saved the week.
 
-We started reading pickup instructions before quoting and looking for pairs
-of cars one driver could deliver in sequence. On eight new weeks, the revised
-[Gamma strategy](docs/research/gamma-recovery-results.md) qualified every
-time and beat Beta by an average of **€2,031 per week**.
+We changed how Gamma read pickup instructions and matched cars into pairs.
+On [eight new weeks](docs/research/gamma-recovery-results.md), it qualified
+every time and earned **€2,031 more per week** than Beta.
 
-The last version, [Epsilon Prime](docs/research/epsilon-prime.md), also knew
-when to take less work. If fewer than 95% of recent orders arrived on time,
-it got pickier about new requests for the rest of the week.
+The final strategy, [Epsilon Prime](docs/research/epsilon-prime.md), also
+watched the last 24 hours of deliveries. If fewer than 95% were on time
+after at least 20 orders, it took on less work for the rest of the week.
 
 ## The Spread final
 
@@ -44,12 +47,19 @@ and **€16,760.47** in simulated gross margin.
 | [Challenge rules](docs/challenge.md) | How dealers choose a quote and drivers choose a job |
 | [Alpha to Epsilon](PROTOTYPES.md) | Five strategies, the experiments behind them and what failed |
 | [Research archive](docs/research/README.md) | Paired comparisons, round results and incident reports |
-| [Week report](docs/screenshots/README.md) | How to trace a late delivery back to the original request |
+| [Week report](docs/screenshots/README.md) | Order histories, pickup windows and the ledger |
 | [Offline guide](docs/reference.md) | How to read saved runs, use the demo and run tests |
 
-The event simulator is offline. The film, slides and published report need
-no team key. With an existing copy of the official Python kit, you can also
-run a synthetic delivery locally and open the resulting HTML file.
+[Film preview and captions](docs/demo-video/README.md) ·
+[Slide notes and charts](presentations/README.md) ·
+[Code map](docs/reference.md#where-the-code-lives)
+
+## Run the demo offline
+
+The Spread simulator is offline. If you have the
+[pinned Python kit](docs/reference.md#setup), you can still follow a
+synthetic delivery from quote to payment. Run these commands from the
+repository root, then open `runs/demo.html`. Use fresh filenames each time.
 
 ```sh
 python dispatch.py --demo --log runs/demo.jsonl

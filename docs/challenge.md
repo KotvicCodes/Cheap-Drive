@@ -1,113 +1,144 @@
-# Challenge constraints
+# The Spread challenge
 
-Durable rules and integration requirements from the public-document review of
-13 November 2026 and subsequent research notes, consolidated for Delta groundwork.
-These are constraints and requirements, not new experiment results. For current strategy behavior and
-measured evidence, see [prototype conventions](../PROTOTYPES.md) and the
-[Delta handoff](research/delta-handoff.md). Event dates, run limits, setup and
-commands live in the [operational reference](reference.md).
+In Bahn’s HackJunction 2026 simulation, a Finnish car dealer asked for
+delivery prices. We could quote a different price for each deadline. If
+the dealer chose us, we had to find a driver, agree on a fee and get the
+car there on time.
 
-## Objective and evaluation
+## What counted as success
 
-- The final is one secret level-8 week. Teams get separate copies of the same
-  requests, drivers and random events; they do not share cars or drivers.
-- Rank by gross margin: revenue minus driver fees, refunds, penalties, fines,
-  waiting and release costs. Win at least one order and deliver at least 90%
-  of won, noncancelled orders on time. Both cars of a two-car order must arrive
-  by their deadlines. The top ten ranked teams reach the jury, which judges
-  elegance, clarity, creativity and robustness rather than margin.
-- Practice is deterministic for the same seed, level, actions and action times.
-  Compare policies on shared seeds, then freeze code/settings before fresh
-  confirmation. Count qualifying weeks and inspect every week's on-time share;
-  averages can hide an unranked week. Low levels isolate bugs; level 8 selects
-  strategy. Gamma's acceptance evidence is in its [recovery report](research/gamma-recovery-results.md).
-- Save code revision, settings, scores, ledger costs, booking delay, drops,
-  failed visits and rejection reasons. Reveals expose constraints for work we
-  won, not competitor prices, private driver costs or hidden facts for lost work.
-  Forks compare decisions at one state; they do not replace independent weeks.
-  Keep raw traces, reveals and reports private under ignored `runs/`.
+The final was one secret level-8 week. Teams received separate copies of the
+same requests, drivers and random events.
 
-## Prices, supply and driver fees
+Teams ranked by gross margin. The simulation subtracted driver fees,
+refunds, penalties, fines, waiting and release costs from revenue. To qualify, a team had to
+win at least one order and deliver at least **90% of won, noncancelled orders on time**. Both cars
+of a two-car order had to meet their deadlines. The top ten qualifying teams
+advanced to a jury judging elegance, clarity, creativity and robustness.
 
-- Levels 7–8 have only 26–40% of an average week's drivers; level 8 redistributes
-  them unevenly between towns. List prices and reference fees still describe a
-  normal week. The roster exposes homes, licence, rating, completed gigs and
-  drops, not private schedules or public-transport costs. A view signals app
-  activity, not confirmed availability or route suitability. Driver IDs change
-  between worlds, so learning about a driver stays within that week.
-- The level-8 competitor starts 26–54% above list before lane, day and request
-  effects. Every week includes an outage, driver flu, bulk order and price war;
-  the war cuts its usual prices by 20% from 08:00 to 18:00 that day. Wins and
-  losses are noisy evidence; the competitor's prices remain hidden.
-- Quotes must arrive strictly before `respondBy`. At levels 4–8 a losing quote
-  costs no goodwill, while silence does. At levels 1–3 every quote wins at the
-  first option's list price, so declining requires silence. A deliberately high
-  quote is not an API rejection and could still win.
-- At level 8 each on-time delivery increases what that dealer accepts by 1%,
-  capped at 25 orders; a late order halves the count, rounded down. This does
-  not guarantee a win or make unprofitable early work worthwhile.
-- Most gig views arrive early. Repricing sends no new notification; drivers
-  learn to wait for routine raises. Reposting preserves order age and fee history.
-  Direct offers last ten world minutes, at most three open per gig and three
-  per driver per day; nobody reads them 23:00–07:00. An expired offer may be unread.
-  Offers remain unimplemented; see [historical Gamma evidence](research/gamma-results.md#what-was-kept-and-why)
-  for why that proposal was not tested.
+Epsilon Prime finished **29th of 58 ranked teams**, with **€16,760.47 gross
+margin, 97.61% on time and 376 orders won**. The final ran on 15 November
+at **09:00 Helsinki, 07:00 UTC**, after moving from 08:00. See the
+[saved final evidence](research/final-board.md) for the full result.
 
-## Constraints and recovery
+## How the market worked
 
-- Finnish, Swedish and English notes can change readiness, payment release,
-  pickup/delivery hours, promises, plates, gearbox and summer-tyre requirements.
-  Resolve relative days from request arrival. Named weekdays mean 2–6 days
-  after arrival; word hours follow the dispatch vocabulary. Corrections,
-  negations and typos require clause scope. The bounded parser has [known gaps](research/delta-handoff.md#remaining-note-cases).
-- Premium cars need rating 4.8 or higher and at least 50 completed gigs; manual
-  cars need a compatible licence. Plates add 30 minutes; charging adds 40.
-  Electric cars below 30% charge on routes over 200 km need charging; omitting it
-  adds 90 minutes of lateness and a €100 fine. Premium-driver violations cost €150.
-- Private deliveries have booked slots and a deadline 30 minutes after the
-  booked hour ends; missed private pickup slots do not simply extend. Dealer
-  sites have restricted Saturday hours and close Sunday. `deadline_close`
-  arrives three hours before `lastPickupAt`; leave time for booking and travel.
-  After a missed window, `lastPickupAt` can describe the first collectable minute
-  instead of an on-time pickup deadline.
-- Multi-car gigs move cars sequentially, with at most 12 road-driving hours
-  from first pickup to last delivery, including repositioning. Plates/charging
-  affect feasibility but not that driving cap; single-car gigs have no such cap.
-  For trade-ins, the old pickup immediately following the new delivery shares
-  that visit's protection. Separated legs must meet the private slot; split a
-  trade-in exceeding the combined driving cap.
-- Track legs and gigs through drops, no-shows, failed visits, expiry, forecasts,
-  changed orders and cancellations. Cancelling one paired order can withdraw
-  the other car's gig, requiring reposting. Destination changes apply even to
-  booked/started gigs and can add driver cost. Undelivered work earns no revenue
-  and incurs twice its price as a penalty; rescue needs incremental-cost and
-  qualification analysis, not just the original expected profit.
+| Concept | Meaning |
+| --- | --- |
+| Request and quote | A dealer offered delivery options. The dispatcher chose prices before the response deadline. |
+| Order | Won work with pickup, delivery and vehicle constraints. |
+| Gig | A job posted to drivers, with stops, windows and a fee. One driver could move several cars in sequence. |
+| Reference prices and fees | Normal-week benchmarks, rather than guaranteed winning quotes or sufficient driver pay. |
+| World | One simulated week, with its own drivers, events, clock and score. |
 
-## Final integration requirements
+### Prices and scarce drivers
 
-No repository runner implements final mode yet. Practice qualification alone
-does not validate Alpha, Beta or Gamma on final clocks.
+- Levels 7–8 supplied only 26–40% of an average week's drivers. Level 8 also
+  distributed them unevenly between towns. Reference prices and fees still
+  described a normal week.
+- The roster exposed home towns, licences, ratings, completed gigs and drops,
+  but not private schedules or public-transport costs. A gig view showed app
+  activity, not confirmed availability or a suitable route. Driver IDs changed
+  between worlds, so driver-specific learning stayed within a week.
+- The level-8 competitor started 26–54% above list price before route, day and
+  request effects. Each week included an outage, driver flu, a bulk order and a
+  price war. The war cut its usual prices by 20% from 08:00 to 18:00 that day.
+  Competitor prices stayed hidden, making wins and losses noisy price evidence.
+- Quotes had to arrive strictly before `respondBy`. At levels 4–8, losing a
+  quote cost no goodwill but silence did. At levels 1–3, every quote won at the
+  first option's list price, so declining required silence. A high quote was
+  still a valid bid and could win.
+- At level 8, each on-time delivery raised that dealer's willingness to pay by
+  1%, capped at 25 orders. A late order halved the count, rounded down. This did
+  not guarantee future wins or justify unprofitable early work.
 
-- Practice pauses until `advance`; final time moves independently. During normal
-  weekday daytime, a fifteen-world-minute quote window is only 4.5 real seconds;
-  other periods compress differently. Prioritize quotes/recovery over diagnostics
-  and budget for bursts. Keep policy separate from transport.
-- Use the official client's rate limiting and reconnect support. Final limits
-  are 20 actions and 50 reads per second with token buckets. Batches contain at
-  most 50 actions, charged individually in final mode.
-- Consume WebSocket events, resume from the last sequence and deduplicate
-  replays. Rebuild state from snapshots/history after restart. Reconcile gigs
-  and orders before retrying uncertain writes; a lost response is not proof of
-  failure or idempotency. HTTP 200 can contain `{ok: false, reason}` per action.
-- Preserve recovery for unreachable servers and 502/503/504 responses. The final
-  continues if the process stops; drivers work but unanswered requests are lost.
-  Validate reconnects and process restart in a test final. Use a stable host and
-  connection, preferably near Stockholm; keep `SPREAD_KEY` outside Git.
+### Hiring drivers
+
+Most gig views arrived early. Raising a fee sent no new notification, and drivers
+learned to wait for routine raises. Reposting preserved the order's age and fee
+history, so it did not reset this problem.
+
+The API also supported direct offers lasting ten world minutes, with at most
+three open per gig and three per driver per day. Nobody read them from
+23:00 to 07:00, and expiry did not prove an offer had been read. Cheap-Drive's
+selected policies did not implement direct offers. The
+[historical Gamma notes](research/gamma-results.md#what-was-kept-and-why)
+explain why that proposal was not tested.
+
+## What made a delivery feasible
+
+Notes, site hours, vehicle requirements and stop sequences could make a cheap
+route impossible or late.
+
+| Constraint | Consequence |
+| --- | --- |
+| Notes in Finnish, Swedish or English | Could change readiness, payment release, hours, promises, plates, gearbox and summer-tyre requirements. Relative dates used request arrival. Named weekdays meant 2–6 days later, and word hours followed the dispatch vocabulary. Corrections, negations and typos needed clause-level interpretation. |
+| Premium and manual cars | Premium drivers needed a rating of at least 4.8 and 50 completed gigs. Manual cars needed a compatible licence. Premium-driver violations cost €150. |
+| Plates and charging | Plates added 30 minutes and charging 40. Electric cars below 30% charge on routes over 200 km needed charging. Omitting it added 90 minutes of lateness and a €100 fine. |
+| Private visits | Deliveries used booked slots, with a deadline 30 minutes after the booked hour ended. Missing a private pickup slot did not simply extend it. |
+| Dealer hours | Saturday hours were restricted and sites closed Sunday. Opening times mattered at every visit. |
+| Pickup warning | `deadline_close` arrived three hours before `lastPickupAt`, leaving limited booking and travel time. After a missed window, `lastPickupAt` could mean the first collectable minute rather than the last on-time pickup. |
+| Multi-car gigs | Cars moved sequentially. The span from first pickup to last delivery allowed at most 12 road-driving hours, including repositioning. Plates and charging affected feasibility but did not count toward that cap. Single-car gigs had no such cap. |
+| Trade-ins | An old-car pickup immediately after the new-car delivery shared that visit's protection. Separated legs had to meet the private slot. A trade-in exceeding the combined driving cap needed splitting. |
+
+See [examples of pickup notes](research/delta-handoff.md) that changed a trip’s timing.
+
+## Recovery was part of the policy
+
+Orders and gigs could change after posting or booking. The dispatcher had to
+track drops, no-shows, failed visits, expiry, forecasts, changed destinations
+and cancellations. Cancelling one paired order could withdraw the other car's
+gig, requiring reposting. Destination changes also applied to booked or started
+gigs and could add driver cost.
+
+Undelivered work earned no revenue and incurred twice its price as a penalty.
+A rescue decision therefore needed to consider its extra cost and effect on
+qualification, rather than only the original expected profit.
+
+`final.py` implements live final/test-final operation. Gamma/Delta-based models,
+including Epsilon Prime, rebuild orders and gigs from snapshots and history,
+using matching checkpoints and local quote receipts to recover learner and pair
+state. Repeated events are deduplicated. Missing local evidence makes some replay
+approximate, and a lost response still leaves an uncertain action outcome.
+Preserving `runs/final/` matters. See [final recovery](research/final-rejoin-recovery.md)
+for the implementation, checks and limits.
+
+### Practice and final clocks differed
+
+- Practice paused until `advance`. Final time moved independently, including
+  while a dispatcher was disconnected. Drivers continued working but unanswered
+  requests were lost. A fifteen-world-minute quote window during normal weekday
+  daytime lasted only 4.5 real seconds. Other periods used different compression.
+- The final used the official client's rate limiting and reconnect support.
+  Limits were 20 actions and 50 reads per second with token buckets. Batches
+  held at most 50 actions, charged individually.
+- A successful HTTP response could still contain `{ok: false, reason}` for an
+  individual action. Recovery needed to reconcile orders and gigs before retrying
+  uncertain writes. Neither a lost response nor HTTP 200 alone proved success.
+- The current runner retries unreachable-server errors and retryable server
+  responses, including 409, 429 and 5xx. Clock/score reads and storage sync run
+  separately from quote handling to reduce stalls. Rehearsals exercise the stream
+  on a paced practice world but cannot fully reproduce an independent live clock.
+- The process loaded its model once and exited after one event. Continuous
+  coverage required a stable host and a single supervised dispatcher that restarted
+  even after success. Editing model JSON was not a hot swap. The
+  [unannounced-event post-mortem](research/surprise-final-postmortem.md) explains
+  the standby failure and receipt-free replay risk.
+
+## How to read the results
+
+With the same seed, level and timing, two strategies could face the same
+week in practice. Public rounds changed the week each time. A reveal gave
+us extra details about work we won, but competing prices, drivers’ private
+costs and the details of lost requests stayed hidden.
+
+[Strategy history](../PROTOTYPES.md) · [Results](research/README.md) ·
+[Offline guide](reference.md)
 
 ## Official sources
 
-This consolidation does not re-fetch or re-verify the published rules. Recheck
-them before event operations; the rules take precedence over explanatory pages.
+We used the following event documents in November 2026. These links depend
+on the original host. The rules took precedence over explanatory pages.
 
 - [Rules](https://spread.bahnexpress.com/kit/RULES.md)
 - [Handbook](https://spread.bahnexpress.com/kit/HANDBOOK.md)
