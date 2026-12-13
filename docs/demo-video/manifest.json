@@ -1,7 +1,7 @@
 {
   "README.md": {
-    "bytes": 6164,
-    "sha256": "4e2c96da7c90eab7e2e40a412cffcb6d8d398c2d34ceeefde2811a045b446d44"
+    "bytes": 2634,
+    "sha256": "d62b5db415c341c6c9e79df1a3958d8422d7214f4dd38186afe090e5b0ffe2c1"
   },
   "requirements.txt": {
     "bytes": 50,
@@ -110,5 +110,13 @@
   "assets/live-demo-overview.png": {
     "bytes": 139214,
     "sha256": "7c3214513912adc002d8b6f313a1577d38ce67cb1ab928f2d9741c22b71cc236"
+  },
+  "assets/live-demo-scroll.png": {
+    "bytes": 252444,
+    "sha256": "c25ccfec845ae35dea1fe49c6e83207fda1a6cbd525cd832f982643fe450caab"
+  },
+  "assets/qr-live-demo.png": {
+    "bytes": 64493,
+    "sha256": "3f3a366573ffd13a0015c27f4b3c977759099daa70dd7739e6f27a52cbe7e9ce"
   }
 }
