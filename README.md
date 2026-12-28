@@ -71,17 +71,26 @@ job and how much the trip earned.
 [Slide notes and charts](presentations/README.md) ·
 [Code map](docs/reference.md#where-the-code-lives)
 
-## Run the demo offline
+## Try it yourself
 
-The Spread simulator is offline. If you have the
-[pinned Python kit](docs/reference.md#setup), you can still follow a
-synthetic delivery from quote to payment. Run these commands from the
-repository root, then open `runs/demo.html`. Use fresh filenames each time.
+All you need is Python 3.9 or newer. There is nothing to install.
 
 ```sh
-python dispatch.py --demo --log runs/demo.jsonl
-python week_report.py runs/demo.jsonl --output runs/demo.html
+git clone https://github.com/KotvicCodes/Cheap-Drive.git
+cd Cheap-Drive
+python3 demo.py
 ```
+
+The demo follows one synthetic car from quote to payment, then writes a week
+report you can open in your browser. The default prices lose €50. See if you
+can make the trip pay:
+
+```sh
+python3 demo.py --dealer-price 400 --driver-fee 175
+```
+
+The Spread simulator went offline after the hackathon, so new full weeks
+can’t be played. The [offline guide](docs/reference.md) covers what still runs.
 
 The demo uses fixed prices. To follow the final strategy in code, start with
 [its settings](models/epsilon-prime.json), then see how

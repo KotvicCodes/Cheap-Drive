@@ -137,8 +137,9 @@ costs and the details of lost requests stayed hidden.
 
 ## Official sources
 
-We used the following event documents in November 2026. These links depend
-on the original host. The rules took precedence over explanatory pages.
+We used the following event documents in November 2026. The original host has
+since replaced them with a thank-you page, so these links record our sources
+and no longer open them. The rules took precedence over explanatory pages.
 
 - [Rules](https://spread.bahnexpress.com/kit/RULES.md)
 - [Handbook](https://spread.bahnexpress.com/kit/HANDBOOK.md)

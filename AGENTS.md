@@ -12,6 +12,11 @@
   - License: Apache License 2.0 (`.agents/skills/frontend-design/LICENSE.txt`)
   - Keep `.agents/skills/frontend-design/SKILL.md` and `.agents/skills/frontend-design/LICENSE.txt` unmodified so they match upstream byte-for-byte.
 
+## Running and testing offline
+
+- The event service and the official kit's download are offline. Without the kit, use `python3 demo.py` to run the app and `python3 tests/run.py` to test it. Both need only the standard library, and write only to the ignored `runs/` and `.cache/`.
+- `tests/run.py` skips every test that imports the kit, which includes the dispatcher and all models. Say so when reporting results for changes there. See [`docs/reference.md`](docs/reference.md#checks).
+
 ## Subagent and Delegation Model Policy
 
 - When delegating work or spawning subagents, use **Gemini models only** — specifically `google/gemini-4-argon` — unless the user explicitly specifies another model.
