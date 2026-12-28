@@ -440,8 +440,8 @@ including the documented limits of receipt-free replay.
 The [Checks workflow](../.github/workflows/checks.yml) runs the kit-free tests
 and the README demo on pull requests and pushes to `main`. It can't run the
 tests that need the kit, so a green check doesn't cover the dispatcher or the
-models. Run `tests/run.py --require-kit` with the kit installed before changing
-those.
+models. Run `python3 tests/run.py --require-kit` with the kit installed before
+changing those.
 
 During the event, a **Practice comparison** workflow also played practice weeks
 on the live server. It was removed once the server went offline, and remains in

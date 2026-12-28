@@ -29,7 +29,9 @@ def kit_installed():
     # PyPI has an unrelated package called spread, so look for the starter.
     try:
         import spread.starter  # noqa: F401
-    except ImportError:
+    except ModuleNotFoundError as error:
+        if error.name not in ("spread", "spread.starter"):
+            raise  # The kit is there but broken. Skipping would hide that.
         for name in [name for name in sys.modules if name.partition(".")[0] == "spread"]:
             del sys.modules[name]
         return False
