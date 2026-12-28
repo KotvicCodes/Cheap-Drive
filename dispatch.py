@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
 import logging
 import os
 from pathlib import Path
@@ -12,6 +11,7 @@ import sys
 from typing import Callable
 
 from capture import CapturedWorld, Journal
+from money import euro_cents
 
 from spread import SpreadError, World
 from performance import PracticeClient as Client
@@ -22,19 +22,6 @@ LOG = logging.getLogger("cheap-drive")
 WAKE_EVENTS: list[DeskEventKind] = list(dict.fromkeys([
     *WAKE_ON, "order_lost", "gig_booked", "gig_dropped", "no_show", "driver_late", "forecast", "release", "delivered",
 ]))
-
-
-def euro_cents(value: str) -> int:
-    """Parse exact positive euro amounts without silently rounding a bid."""
-    try:
-        cents = Decimal(value) * 100
-        if not cents.is_finite() or cents <= 0 or cents != cents.to_integral_value():
-            raise ValueError
-        if cents > 2**53 - 1:
-            raise ValueError
-        return int(cents)
-    except (InvalidOperation, ValueError):
-        raise argparse.ArgumentTypeError("use a positive euro amount with at most two decimal places") from None
 
 
 @dataclass(frozen=True)

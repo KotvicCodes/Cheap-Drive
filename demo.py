@@ -1,9 +1,21 @@
-"""Scripted request-to-delivery walkthrough, NOT a replacement for the simulator."""
+"""Follow one synthetic car from quote to payment, using only Python's standard library.
+
+This is a scripted walkthrough, NOT a replacement for the Spread simulator.
+"""
 from __future__ import annotations
 
+import argparse
 from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import TYPE_CHECKING
 
-from spread.types import Action, ActionResult, Advanced, DeskEvent, DeskSnapshot, PriceRequest, Score
+from capture import CapturedWorld, Journal
+from money import euro_cents
+from week_report import generate
+
+if TYPE_CHECKING:  # The official kit is only needed to type-check this file.
+    from spread.types import Action, ActionResult, Advanced, DeskEvent, DeskSnapshot, PriceRequest, Score
 
 
 def sample_request() -> PriceRequest:
@@ -95,3 +107,77 @@ class DemoWorld:
                 "marginShare": margin / self.revenue if self.revenue else 0.0,
                 "wonOrders": int(self.order is not None), "onTimeShare": float(delivered),
                 "undeliveredShare": float(self.order is not None and not delivered), "ranked": delivered}
+
+
+def respond(event: DeskEvent, dealer_cents: int, driver_cents: int) -> list[Action]:
+    """Quote every request and post every order won, always at the same prices."""
+    if event["kind"] == "price_request":
+        request = event["request"]
+        return [{"type": "quote", "requestId": request["id"],
+                 "prices": {option["kind"]: dealer_cents for option in request["options"]}}]
+    if event["kind"] == "order_won":
+        order = event["order"]
+        stops = []
+        for index in range(len(order["legs"])):
+            stops += [
+                {"orderId": order["id"], "leg": index, "kind": "pickup",
+                 "window": {"from": event["at"], "to": order["lastPickupAt"]}},
+                {"orderId": order["id"], "leg": index, "kind": "delivery",
+                 "window": {"from": event["at"], "to": order["deadline"]}},
+            ]
+        return [{"type": "post", "stops": stops, "audience": {"experienced": False, "manualLicence": False},
+                 "schedule": [{"at": event["at"], "feeCents": driver_cents * len(order["legs"])}]}]
+    return []
+
+
+def play_demo(journal: Journal, dealer_cents: int = 10_000, driver_cents: int = 15_000) -> Score:
+    """Play the scripted day through the same journal the real dispatcher writes."""
+    demo = DemoWorld()
+    journal.record("run", worldId=demo.id, mode="demo", level=4,
+                   dealerCents=dealer_cents, driverCentsPerCar=driver_cents)
+    world = CapturedWorld(demo, journal)
+    ends_at = world.capture("snapshot", demo.snapshot, "initial")["endsAt"]
+    actions: list[Action] = []
+    while world.now < ends_at:
+        step = world.advance(until=["price_request", "order_won", "delivered"], max=ends_at, actions=actions)
+        actions = [action for event in step["events"] for action in respond(event, dealer_cents, driver_cents)]
+    score = demo.score()
+    journal.record("score", at=world.now, score=score)
+    world.capture("snapshot", demo.snapshot, "end")
+    journal.record("run_end", at=world.now, endsAt=ends_at)
+    return score
+
+
+def euros(cents: int) -> str:
+    whole, rest = divmod(cents, 100)
+    return f"€{whole:,}.{rest:02}"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--dealer-price", type=euro_cents, default=10_000, metavar="EUROS",
+                        help="what the dealer pays (default 100)")
+    parser.add_argument("--driver-fee", type=euro_cents, default=15_000, metavar="EUROS",
+                        help="what the driver earns (default 150)")
+    parser.add_argument("--output", type=Path, metavar="HTML",
+                        help="new report file (default runs/demo-<time>.html)")
+    args = parser.parse_args()
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    report = args.output or Path("runs") / f"demo-{timestamp}.html"
+    log = report.with_suffix(".jsonl")
+    if report == log or report.exists() or log.exists():
+        parser.error("choose a fresh .html output; existing files are never overwritten")
+    report.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("x", encoding="utf-8") as output:
+        score = play_demo(Journal(output), args.dealer_price, args.driver_fee)
+    generate(log, report)
+    print("Scripted demo with synthetic events, not Spread performance.")
+    margin = score["marginCents"]
+    print(f"The dealer paid {euros(score['revenueCents'])}, the driver earned "
+          f"{euros(score['revenueCents'] - margin)}. You {'lost' if margin < 0 else 'made'} {euros(abs(margin))}.")
+    print(f"Open {report} in a browser. The journal behind it is {log}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

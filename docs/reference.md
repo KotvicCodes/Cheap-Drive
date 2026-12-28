@@ -9,45 +9,50 @@ requiring a Python installation.
 
 | Task | Requirements | Contacts the event server |
 | --- | --- | --- |
+| Run the scripted demo | Python 3.9+ | No |
 | Generate or open a saved week's HTML report | Python 3.9+ for generation, a browser for viewing | No |
-| Run the scripted demo and unit tests | Python environment with the pinned official kit installed | No |
+| Run the tests that don't import the official kit | Python 3.9+ | No |
+| Run the full tests or the fixed-price dispatcher's own demo | Installed kit | No |
 | Rebuild a comparison's Markdown | Installed kit and saved `results.json` | No |
 | Run practice, sweeps, rankings or a final rehearsal | Installed kit, team key and working event service | Yes |
 
-## Setup
-
-**If you already have a working environment, keep it.** The original
-[`setup.sh`](../scripts/setup.sh) downloads the kit from the event host.
-That URL has returned content that fails the checksum in
-[requirements.txt](../requirements.txt). Keep the pinned checksum.
-
-If you saved the original wheel, place it under the ignored `runs/`
-directory. These commands use Python 3.9+ and pip 22.3+ to create an
-isolated environment and verify the wheel offline. Use a fresh environment
-directory if `.venv` already exists.
+## Scripted demo
 
 ```bash
-python3 -m venv --without-pip .venv
-wheel="file://$PWD/runs/spread-0.1.0-py3-none-any.whl"
-hash=74f93ba5acd17edc17e484bb5ad5a6a200689587461374eb2b13f8af5a214b1c
-python3 -m pip --python .venv install --no-index --no-deps "$wheel#sha256=$hash"
+python3 demo.py
+python3 demo.py --dealer-price 400 --driver-fee 175 --output runs/profit.html
+```
+
+Each run writes a journal and an HTML report side by side, by default under the
+ignored `runs/` directory. By default the demo posts a €150 job for a €100
+order. It delivers the car on time and loses €50. The events are scripted, so
+the outcome says nothing about a strategy's performance.
+
+## Setup
+
+The demo, the report and the kit-free tests need no setup. The dispatcher and
+the models build on Spread's official Python kit, which is **not bundled and no
+longer downloadable**. After the event, the host replaced its site with a
+thank-you page. It returns that page for every address, including the kit's
+old download link, so installers saw a file with the wrong checksum.
+
+**Do not run `pip install spread`.** That is an unrelated package.
+
+If you saved the original `spread-0.1.0-py3-none-any.whl`, install it from the
+repository root. [`setup.sh`](../scripts/setup.sh) checks the file against the
+event's checksum before installing it into `.venv`, and works offline.
+
+```bash
+bash scripts/setup.sh path/to/spread-0.1.0-py3-none-any.whl
 source .venv/bin/activate
 ```
 
-The kit is not bundled. If you have a plain JSONL journal, you can skip
-installation and [build a report](#analyze-an-existing-week-offline)
-with Python’s standard library.
+If you already have a working environment, keep it.
 
-### Scripted demo and fixed-price baseline
+### Fixed-price baseline
 
-```bash
-python dispatch.py --demo --log runs/demo.jsonl
-python week_report.py runs/demo.jsonl --output runs/demo.html
-```
-
-Open `runs/demo.html` in a browser. The demo posts a €150 job for a €100
-order. It delivers the car on time and loses €50. To try a different fee,
-run `python dispatch.py --demo --dealer-price 400 --driver-fee 175`.
+With the kit installed, `python dispatch.py --demo --log runs/baseline.jsonl`
+plays the same scripted order through the real dispatcher.
 
 `dispatch.py` runs the pre-Alpha fixed-price baseline. By default it quotes
 €100 per order for every delivery option and pays €150 per car. A combined
@@ -132,13 +137,16 @@ team’s private archive layout. Use `week_report.py` for a local journal.
 
 ## Checks
 
-The main suite runs offline after installing the kit.
-
 ```bash
-python -m unittest discover -s tests -v
+python3 tests/run.py
 ```
 
-Coverage includes dispatch and model behavior, capture ordering, lost responses,
+Without the kit, this runs the tests for the demo, journal, report and other
+standalone code, and reports every test that needs the kit as skipped. With the
+kit installed, it runs everything. Add `--require-kit` to fail instead of
+skipping.
+
+The full suite covers dispatch and model behavior, capture ordering, lost responses,
 recovery, comparison pairing/resume, exact source retention, malformed and partial
 records, duplicate/conflicting sequences, shared costs, incomplete runs,
 credential refusal and script injection. Synthetic tests do not establish
@@ -148,11 +156,11 @@ Optional browser checks use synthetic reports to exercise controls, histories,
 filters, charts, sorting, pagination, exports, themes, captured maps, XSS protection
 and mobile overflow. Installation downloads Playwright and Chromium.
 
-Open a fresh shell in the repository root. The [offline setup](#setup)
-creates `.venv` without pip, so use the same system pip to install Playwright
-into it. If you chose another environment directory, substitute it below.
+They don't need the kit. From the repository root, reuse `.venv` if you have
+one or create it first. The commands need pip 22.3+ on your system Python.
 
 ```bash
+[ -d .venv ] || python3 -m venv --without-pip .venv
 mkdir -p .cache/tmp .cache/pip
 export TMPDIR="$PWD/.cache/tmp"
 export PIP_CACHE_DIR="$PWD/.cache/pip"
@@ -427,29 +435,17 @@ is not a state-preserving restart. See [recovery details](research/final-rejoin-
 and the [unannounced-event post-mortem](research/surprise-final-postmortem.md),
 including the documented limits of receipt-free replay.
 
-## Event workflows on GitHub
+## Workflows on GitHub
 
-The [Checks workflow](../.github/workflows/checks.yml) installs the kit, runs the tests and exercises the demo
-and command interfaces on pull requests and pushes to `main`. Tests need no key,
-but installing the kit needs its download host.
+The [Checks workflow](../.github/workflows/checks.yml) runs the kit-free tests
+and the README demo on pull requests and pushes to `main`. It can't run the
+tests that need the kit, so a green check doesn't cover the dispatcher or the
+models. Run `python3 tests/run.py --require-kit` with the kit installed before
+changing those.
 
-The server-backed **Practice comparison** workflow reads repository secrets
-`SPREAD_KEY` and optional `SPREAD_URL`. Manual dispatch selects a level or `all`
-and one shared seed. Defaults compare fixed prices with the official starter at
-all eight levels, creating 16 practice weeks. One level creates two weeks.
-
-The `run-practice` label on a same-repository pull request instead requests two
-level-4 weeks on `github-pr-smoke-1`. Remove and reapply the label to request
-another run. Fork pull requests are excluded. Adding secrets or pushing code
-does not itself launch practice. Practice workflows serialize with each other,
-use up to eight workers and retain full captures. Local jobs still share team
-slots and rate limits.
-
-The run summary contains Markdown results. Artifacts named
-`practice-comparison-<run-id>-<attempt>` contain available reports, results and
-traces, including partial failure output, with 14-day retention. Download before
-expiry. Cancellation or timeout can leave an unfinished world. Preserve trace
-world IDs for inspection rather than assuming cancellation cleaned up the server.
+During the event, a **Practice comparison** workflow also played practice weeks
+on the live server. It was removed once the server went offline, and remains in
+the Git history.
 
 ## Event schedule and run limits
 
