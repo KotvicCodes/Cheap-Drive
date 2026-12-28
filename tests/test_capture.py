@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 from capture import CapturedWorld, Journal
 from demo import DemoWorld
-from dispatch import FixedDesk, FixedPrices, play_practice
 
 
 class CaptureTests(unittest.TestCase):
@@ -36,6 +35,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(len(step['results']),121)
 
     def test_entire_event_batch_is_saved_even_when_handler_crashes(self):
+        from dispatch import FixedDesk, FixedPrices, play_practice
         class Crash(FixedDesk):
             def handle(self,event):raise RuntimeError('fixture failure')
         with patch('dispatch.FixedDesk',Crash), self.assertRaises(RuntimeError):
@@ -44,6 +44,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(batches[-1]['response']['events'][0]['kind'],'price_request')
 
     def test_starter_internal_sends_are_journaled_before_trade_in_post(self):
+        from dispatch import FixedDesk, FixedPrices
         from test_dispatch import RecordingWorld
         world=CapturedWorld(RecordingWorld(),self.journal)
         desk=FixedDesk(world,4,555,FixedPrices(),self.journal)

@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 from capture import CapturedWorld, Journal
 from demo import DemoWorld
-from dispatch import FixedDesk, FixedPrices, play_practice
 from week_report import UnsafeSource, analyze, generate, render
 
 
@@ -182,6 +181,7 @@ class SourceTests(unittest.TestCase):
 
 class ReportIntegrationTests(unittest.TestCase):
     def test_demo_capture_round_trip_has_verified_end_and_reconciled_ledger(self):
+        from dispatch import FixedPrices, play_practice
         stream=io.StringIO()
         journal_=Journal(stream)
         journal_.record('run',mode='demo')
