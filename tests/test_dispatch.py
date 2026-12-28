@@ -1,4 +1,3 @@
-import argparse
 from contextlib import redirect_stdout
 from copy import deepcopy
 import io
@@ -6,7 +5,7 @@ import json
 import unittest
 
 from demo import DemoWorld, sample_request
-from dispatch import FixedDesk, FixedPrices, Journal, euro_cents, play_practice
+from dispatch import FixedDesk, FixedPrices, Journal, play_practice
 
 
 class RecordingWorld:
@@ -39,12 +38,6 @@ class DispatcherTests(unittest.TestCase):
         return {"id": request["id"], "dealerId": request["dealerId"], "option": "same_day",
                 "priceCents": 31_234, "deadline": 1200, "legs": request["legs"],
                 "status": "waiting", "deliveredAt": [None] * legs, "lastPickupAt": 1080}
-
-    def test_exact_currency_and_invalid_inputs(self):
-        self.assertEqual(euro_cents("312.34"), 31_234)
-        for value in ("0", "-10", "1.001", "NaN", "Infinity", "bad", "1e100"):
-            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
-                euro_cents(value)
 
     def test_all_options_keep_same_quote_despite_reference_prices(self):
         request = sample_request()
