@@ -17,14 +17,19 @@ wheel="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 python_command="${PYTHON:-python3}"
 
-"$python_command" - "$wheel" "$kit_sha256" <<'PY'
+# Check before touching .venv, then let pip enforce the same checksum on the
+# file it installs.
+requirement="$("$python_command" - "$wheel" "$kit_sha256" <<'PY'
 import hashlib
 from pathlib import Path
 import sys
 
-if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != sys.argv[2]:
+wheel, expected = Path(sys.argv[1]), sys.argv[2]
+if hashlib.sha256(wheel.read_bytes()).hexdigest() != expected:
     sys.exit("This file is not the original Spread kit: its checksum differs. Nothing was installed.")
+print(f"{wheel.as_uri()}#sha256={expected}")
 PY
+)"
 
 if ! "$python_command" -m venv .venv; then
     if command -v uv >/dev/null 2>&1; then
@@ -36,6 +41,6 @@ if ! "$python_command" -m venv .venv; then
     fi
 fi
 
-.venv/bin/python -m pip install --no-index --no-deps "$wheel"
+.venv/bin/python -m pip install --no-index --no-deps "$requirement"
 .venv/bin/python -m pip check
 echo "Ready. Activate with: source .venv/bin/activate"
