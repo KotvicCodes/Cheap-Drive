@@ -78,6 +78,12 @@ class DemoTests(unittest.TestCase):
                     self.assertEqual(existing.read_text(), "keep")
                     existing.unlink()
 
+    def test_amounts_print_exactly(self):
+        for cents, text in ((0, "€0.00"), (5, "€0.05"), (123_456, "€1,234.56"),
+                            (9_007_199_254_740_990, "€90,071,992,547,409.90")):
+            with self.subTest(cents=cents):
+                self.assertEqual(demo.euros(cents), text)
+
     def test_exact_currency_and_invalid_inputs(self):
         self.assertEqual(euro_cents("312.34"), 31_234)
         for value in ("0", "-10", "1.001", "NaN", "Infinity", "bad", "1e100"):

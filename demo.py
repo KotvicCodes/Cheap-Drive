@@ -149,7 +149,8 @@ def play_demo(journal: Journal, dealer_cents: int = 10_000, driver_cents: int = 
 
 
 def euros(cents: int) -> str:
-    return f"€{cents / 100:,.2f}"
+    whole, rest = divmod(cents, 100)
+    return f"€{whole:,}.{rest:02}"
 
 
 def main() -> int:
